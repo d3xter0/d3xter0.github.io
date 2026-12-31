@@ -1,0 +1,3080 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Nav from "@/components/nav.astro";
+import Footer from "@/components/footer.astro";
+
+const toc = [
+  { id: "sdlc", label: "1. The SDLC" },
+  { id: "encryption-hashing", label: "2. Encryption vs Hashing" },
+  { id: "never-trust-input", label: "3. Never Trust System Input" },
+  { id: "encoding-escaping", label: "4. Encoding & Escaping" },
+  { id: "third-party", label: "5. Third-Party Components" },
+  { id: "security-headers", label: "6. Security Headers" },
+  { id: "cookies", label: "7. Securing Cookies" },
+  { id: "data-privacy", label: "8. Data Privacy & Classification" },
+  { id: "passwords-secrets", label: "9. Passwords, Secrets & Accounts" },
+  { id: "https", label: "10. HTTPS Everywhere" },
+  { id: "comments-backups", label: "11. Comments, Backups & Frameworks" },
+  { id: "technical-debt", label: "12. Technical Debt" },
+  { id: "file-uploads", label: "13. File Uploads" },
+  { id: "errors-logging", label: "14. Errors, Logging & Alerts" },
+  { id: "input-validation", label: "15. Input Validation" },
+  { id: "authn-authz", label: "16. Authentication & Authorization" },
+  { id: "parameterized-queries", label: "17. Parameterized Queries" },
+  { id: "url-parameters", label: "18. URL Parameters" },
+  { id: "least-privilege", label: "19. Least Privilege" },
+  { id: "checklist", label: "20. Final Checklist" },
+  { id: "reality-check", label: "21. Reality Check" },
+];
+---
+
+<Layout title="Alice and Bob — Chapter 2: Security Requirements">
+  <Nav />
+  <main class="max-w-[1080px] mx-auto pt-28 md:pt-32 pb-16 text-[var(--white)]">
+    <a
+      href="/appsec/"
+      class="inline-flex items-center gap-2 text-sm text-[var(--white-icon)] hover:text-white transition-colors mb-8"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        class="size-4"
+      >
+        <path
+          d="M7.82843 10.9999H20V12.9999H7.82843L13.1924 18.3638L11.7782 19.778L4 11.9999L11.7782 4.22168L13.1924 5.63589L7.82843 10.9999Z"
+        ></path>
+      </svg>
+      Back to AppSec
+    </a>
+
+    <header class="mb-10">
+      <div class="flex flex-wrap items-center gap-3 mb-3 text-sm">
+        <span
+          class="px-3 py-1 rounded-full border border-1 border-[var(--white-icon-tr)] bg-[#1414149c] text-[var(--sec)]"
+        >
+          Alice and Bob
+        </span>
+        <span
+          class="px-3 py-1 rounded-full border border-1 border-[var(--white-icon-tr)] bg-[#1414149c] text-[var(--white-icon)]"
+        >
+          Chapter 02
+        </span>
+        <span
+          class="px-3 py-1 rounded-full border border-1 border-[var(--white-icon-tr)] bg-[#1414149c] text-[var(--white-icon)]"
+        >
+          Security Requirements
+        </span>
+      </div>
+      <h1 class="text-4xl md:text-5xl font-semibold mb-3">
+        Chapter 2: Security Requirements
+      </h1>
+      <p class="text-[var(--white-icon)]">
+        Build security in <em class="text-white">before</em> the first line of code.
+        Notes from <span class="text-white">Alice and Bob Learn Application Security</span>{" "}
+        by Tanya Janca — what to ask, what to require, and how to write it down
+        so security doesn't have to be bolted on later.
+      </p>
+    </header>
+
+    <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_230px] lg:gap-12">
+      <div class="min-w-0">
+        <!-- Mobile TOC -->
+        <details
+          class="lg:hidden mb-8 rounded-2xl border border-1 border-[var(--white-icon-tr)] bg-[#1414149c]"
+        >
+          <summary
+            class="cursor-pointer list-none flex items-center justify-between px-4 py-3 text-sm text-white [&::-webkit-details-marker]:hidden"
+          >
+            <span class="flex items-center gap-2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                class="size-4 text-[var(--sec)]"
+              >
+                <path
+                  d="M3 4h18v2H3V4Zm0 7h12v2H3v-2Zm0 7h18v2H3v-2Z"></path>
+              </svg>
+              Table of contents
+            </span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              class="size-4 text-[var(--white-icon)]"
+            >
+              <path d="m12 13.172 4.95-4.95 1.414 1.414L12 15.999 5.636 9.636 7.05 8.222 12 13.172Z"
+              ></path>
+            </svg>
+          </summary>
+          <ul
+            class="px-4 pb-4 pt-2 space-y-1 border-t border-1 border-[#ffffff10]"
+          >
+            {
+              toc.map((item) => (
+                <li>
+                  <a
+                    href={`#${item.id}`}
+                    data-toc-link={item.id}
+                    class="toc-link block py-1.5 text-sm text-[var(--white-icon)] hover:text-white transition-colors"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </details>
+
+        <article class="writeup space-y-5">
+          <div
+            class="rounded-2xl border border-1 border-[var(--sec)]/30 bg-gradient-to-r from-[#241a38] to-[#1414149c] p-5"
+          >
+            <p class="text-sm md:text-base text-[var(--white)] leading-relaxed">
+              <strong class="text-[var(--sec)]">The big idea:</strong>{" "}
+              No requirements, no solid software. If security isn't written into
+              the requirements, don't expect it to magically appear in the
+              product.
+            </p>
+          </div>
+
+          <!-- 1. SDLC -->
+          <h2 id="sdlc" data-toc>The SDLC</h2>
+          <p>
+            <strong>System (or Software) Development Life Cycle:</strong>
+          </p>
+          <p class="rounded-xl border border-1 border-[var(--white-icon-tr)] bg-[#1414149c] px-4 py-3 text-center font-medium">
+            Requirements → Design → Code → Testing → Release
+          </p>
+          <p>
+            This chapter lives in <strong>Requirements</strong>. It applies to
+            any methodology (Waterfall, Agile, DevOps), language, framework or
+            audience.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 270" role="img" aria-label="SDLC and security partnership diagram">
+              <rect class="dg-box-accent" x="30" y="26" width="124" height="66" rx="14" />
+              <text x="92" y="54" text-anchor="middle" class="dg-title">1 · Requirements</text>
+              <text x="92" y="72" text-anchor="middle" class="dg-small">security starts here</text>
+
+              <rect class="dg-box" x="166" y="26" width="124" height="66" rx="14" />
+              <text x="228" y="54" text-anchor="middle" class="dg-label">2 · Design</text>
+              <text x="228" y="72" text-anchor="middle" class="dg-small">threat modeling</text>
+
+              <rect class="dg-box" x="302" y="26" width="124" height="66" rx="14" />
+              <text x="364" y="54" text-anchor="middle" class="dg-label">3 · Code</text>
+              <text x="364" y="72" text-anchor="middle" class="dg-small">secure coding</text>
+
+              <rect class="dg-box" x="438" y="26" width="124" height="66" rx="14" />
+              <text x="500" y="54" text-anchor="middle" class="dg-label">4 · Testing</text>
+              <text x="500" y="72" text-anchor="middle" class="dg-small">multiple methods</text>
+
+              <rect class="dg-box" x="574" y="26" width="124" height="66" rx="14" />
+              <text x="636" y="54" text-anchor="middle" class="dg-label">5 · Release</text>
+              <text x="636" y="72" text-anchor="middle" class="dg-small">ship safely</text>
+
+              <path class="dg-arrow" d="M156 59 H164 M160 54 L166 59 L160 64" />
+              <path class="dg-arrow" d="M292 59 H300 M296 54 L302 59 L296 64" />
+              <path class="dg-arrow" d="M428 59 H436 M432 54 L438 59 L432 64" />
+              <path class="dg-arrow" d="M564 59 H572 M568 54 L574 59 L568 64" />
+
+              <rect class="dg-box-accent" x="30" y="120" width="660" height="104" rx="16" />
+              <text x="52" y="148" class="dg-accent" font-size="13" font-weight="600">Get security in the room from day one</text>
+              <text x="52" y="172" class="dg-label">• A security person attends the project kickoff and stays available — the Partnership model</text>
+              <text x="52" y="192" class="dg-label">• Also called being “matrixed into the team” — represents security's interests: the CIA triad</text>
+              <text x="52" y="212" class="dg-label">• Set an SLA for response times so security doesn't become the bottleneck</text>
+
+              <text x="360" y="252" text-anchor="middle" class="dg-sub">Applies to any methodology — Waterfall, Agile, DevOps — any language, framework or audience.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Security gets requirements as early as the SDLC begins — not as a
+              late gate before release.
+            </figcaption>
+          </figure>
+
+          <h3>Questions to ask while gathering requirements</h3>
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>Why it matters</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    Does it touch confidential, sensitive or <strong>PII</strong> data?
+                  </td>
+                  <td>Decides how strong protection must be</td>
+                </tr>
+                <tr>
+                  <td>Where and how is data stored?</td>
+                  <td>Storage protection</td>
+                </tr>
+                <tr>
+                  <td>Internet-facing or intranet only?</td>
+                  <td>Exposure level</td>
+                </tr>
+                <tr>
+                  <td>
+                    Does it do sensitive/essential tasks (money, door locks,
+                    medicine)?
+                  </td>
+                  <td>Impact of abuse</td>
+                </tr>
+                <tr>
+                  <td>Does it do risky things (e.g. <strong>file uploads</strong>)?</td>
+                  <td>Extra requirements needed</td>
+                </tr>
+                <tr>
+                  <td>What availability is needed? Really 99.999%?</td>
+                  <td>Almost nobody actually needs that</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Each “yes” adds matching security requirements to the project
+            document. Protecting users' <strong>security, safety and privacy</strong>{" "}
+            is part of the developer's job.
+          </p>
+
+          <!-- 2. Encryption vs Hashing -->
+          <h2 id="encryption-hashing" data-toc>Encryption vs Hashing</h2>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 330" role="img" aria-label="Encryption versus hashing diagram">
+              <rect class="dg-box" x="30" y="20" width="320" height="212" rx="18" />
+              <text x="52" y="50" class="dg-accent" font-size="14" font-weight="600">Encryption</text>
+              <text x="52" y="68" class="dg-sub">two-way — you need the data back</text>
+
+              <rect class="dg-box" x="50" y="94" width="96" height="36" rx="10" />
+              <text x="98" y="117" text-anchor="middle" class="dg-label">Plaintext</text>
+              <rect class="dg-box" x="230" y="94" width="104" height="36" rx="10" />
+              <text x="282" y="117" text-anchor="middle" class="dg-label">Ciphertext</text>
+              <path class="dg-arrow" d="M150 104 H224 M218 99 L226 104 L218 109" />
+              <path class="dg-arrow" d="M226 122 H152 M158 117 L150 122 L158 127" />
+              <text x="188" y="88" text-anchor="middle" class="dg-accent" font-size="9.5">encrypt</text>
+              <text x="188" y="144" text-anchor="middle" class="dg-accent" font-size="9.5">decrypt (key)</text>
+
+              <text x="52" y="166" class="dg-label">• Protecting secrets, transmitting data</text>
+              <text x="52" y="186" class="dg-label">• If leaked: safe while the key is safe</text>
+              <text x="52" y="206" class="dg-label">• Protects Confidentiality only</text>
+
+              <rect class="dg-box" x="370" y="20" width="320" height="212" rx="18" />
+              <text x="392" y="50" class="dg-green" font-size="14" font-weight="600">Hashing</text>
+              <text x="392" y="68" class="dg-sub">one-way — you only need to verify</text>
+
+              <rect class="dg-box" x="390" y="94" width="92" height="36" rx="10" />
+              <text x="436" y="117" text-anchor="middle" class="dg-label">Password</text>
+              <rect class="dg-box" x="558" y="94" width="112" height="36" rx="10" />
+              <text x="614" y="117" text-anchor="middle" class="dg-mono">a9f3...e1</text>
+              <path class="dg-arrow" d="M486 112 H552 M546 107 L554 112 L546 117" />
+              <text x="520" y="88" text-anchor="middle" class="dg-accent" font-size="9.5">hash()</text>
+              <text x="520" y="142" text-anchor="middle" class="dg-red" font-size="9">✗ can't reverse</text>
+
+              <text x="392" y="166" class="dg-label">• Passwords, authentication, integrity</text>
+              <text x="392" y="186" class="dg-label">• A leaked hash can't be typed as the password</text>
+              <text x="392" y="206" class="dg-label">• Used to verify, not to recover</text>
+
+              <rect class="dg-box-green" x="30" y="250" width="660" height="66" rx="14" />
+              <text x="360" y="272" text-anchor="middle" class="dg-title">Encrypt data in transit and at rest.</text>
+              <text x="360" y="290" text-anchor="middle" class="dg-sub">Encryption protects Confidentiality only — attackers can still delete/change data or block/alter traffic.</text>
+              <text x="360" y="306" text-anchor="middle" class="dg-small">In use (in memory): only for extremely sensitive data — flush memory on exit or logout.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Encryption is reversible with the key; hashing is one-way. Quantum
+              computing threats are out of scope for this chapter.
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th><strong>Encryption</strong></th>
+                  <th><strong>Hashing</strong></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Direction</td>
+                  <td>Two-way (can decrypt)</td>
+                  <td>One-way (can't recover)</td>
+                </tr>
+                <tr>
+                  <td>Used when</td>
+                  <td>You need the data back</td>
+                  <td>You only need to <strong>verify</strong></td>
+                </tr>
+                <tr>
+                  <td>Typical uses</td>
+                  <td>Protecting secrets, transmitting data</td>
+                  <td>Passwords, authentication, integrity, challenges</td>
+                </tr>
+                <tr>
+                  <td>If leaked</td>
+                  <td>Safe while the key is safe</td>
+                  <td>A leaked hash can't be typed in as the password</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="bullet-list">
+            <li>
+              Encrypt data <strong>in transit</strong> (user, database, API) and{" "}
+              <strong>at rest</strong> (in the database).
+            </li>
+            <li>
+              Encryption protects <strong>Confidentiality only</strong>. An
+              attacker can still <strong>delete or change</strong> database
+              data, or <strong>block or alter</strong> traffic.
+            </li>
+            <li>
+              <strong>In use</strong> (in memory) encryption is only expected
+              for extremely sensitive data. Flush memory on exit or logout.
+            </li>
+            <li>Quantum computing threats are out of the book's scope.</li>
+          </ul>
+
+          <!-- 3. Never Trust System Input -->
+          <h2 id="never-trust-input" data-toc>Never Trust System Input</h2>
+          <blockquote class="callout-quote">
+            Anything from outside your program, or that could be changed outside
+            it, is guilty until proven innocent.
+          </blockquote>
+          <p>
+            Unexpected input pushes the app into an <strong>unknown state</strong>,
+            and that's where attackers make it do things you never imagined.
+          </p>
+          <p>
+            <strong>Injection</strong> happens when data gets{" "}
+            <strong>executed as code</strong>. The book calls it the #1 threat
+            to secure software.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 364" role="img" aria-label="Never trust input: validate everything every time">
+              <rect class="dg-box-red" x="30" y="18" width="660" height="40" rx="12" />
+              <text x="360" y="43" text-anchor="middle" class="dg-label">Anything from outside your program — or changeable outside it — is guilty until proven innocent.</text>
+
+              <rect x="25" y="76" width="100" height="34" rx="9" fill="#a476ff12" stroke="#a476ff44" />
+              <text x="75" y="97" text-anchor="middle" class="dg-label" font-size="10.5">User input</text>
+              <rect x="133" y="76" width="100" height="34" rx="9" fill="#a476ff12" stroke="#a476ff44" />
+              <text x="183" y="97" text-anchor="middle" class="dg-label" font-size="10.5">Database</text>
+              <rect x="241" y="76" width="110" height="34" rx="9" fill="#a476ff12" stroke="#a476ff44" />
+              <text x="296" y="97" text-anchor="middle" class="dg-label" font-size="10.5">API response</text>
+              <rect x="359" y="76" width="110" height="34" rx="9" fill="#a476ff12" stroke="#a476ff44" />
+              <text x="414" y="97" text-anchor="middle" class="dg-label" font-size="10.5">URL / cookies</text>
+              <rect x="477" y="76" width="92" height="34" rx="9" fill="#a476ff12" stroke="#a476ff44" />
+              <text x="523" y="97" text-anchor="middle" class="dg-label" font-size="10.5">Headers</text>
+              <rect x="577" y="76" width="114" height="34" rx="9" fill="#a476ff12" stroke="#a476ff44" />
+              <text x="634" y="97" text-anchor="middle" class="dg-label" font-size="10.5">3rd-party JS</text>
+
+              <line class="dg-line" x1="75" y1="110" x2="75" y2="124" />
+              <line class="dg-line" x1="183" y1="110" x2="183" y2="124" />
+              <line class="dg-line" x1="296" y1="110" x2="296" y2="124" />
+              <line class="dg-line" x1="414" y1="110" x2="414" y2="124" />
+              <line class="dg-line" x1="523" y1="110" x2="523" y2="124" />
+              <line class="dg-line" x1="634" y1="110" x2="634" y2="124" />
+              <line class="dg-line" x1="75" y1="124" x2="634" y2="124" />
+              <path class="dg-arrow" d="M360 124 V136 M355 131 L360 139 L365 131" />
+
+              <rect class="dg-box-accent" x="180" y="142" width="360" height="52" rx="14" />
+              <text x="360" y="164" text-anchor="middle" class="dg-title">Validate everything, every time, BEFORE using it</text>
+              <text x="360" y="182" text-anchor="middle" class="dg-sub">reject invalid input • sanitize (strip bad parts) only in special cases</text>
+
+              <path class="dg-arrow" d="M270 194 L210 212 M222 204 L206 213 L223 218" />
+              <path class="dg-arrow" d="M450 194 L510 212 M498 204 L514 213 L497 218" />
+              <rect class="dg-box-green" x="80" y="218" width="250" height="44" rx="12" />
+              <text x="205" y="238" text-anchor="middle" class="dg-green" font-size="12" font-weight="600">Valid → use it / encode output</text>
+              <text x="205" y="254" text-anchor="middle" class="dg-small">context-aware output encoding</text>
+              <rect class="dg-box-red" x="390" y="218" width="250" height="44" rx="12" />
+              <text x="515" y="238" text-anchor="middle" class="dg-red" font-size="12" font-weight="600">Invalid → reject</text>
+              <text x="515" y="254" text-anchor="middle" class="dg-small">with a clear error message</text>
+
+              <text x="360" y="294" text-anchor="middle" class="dg-accent" font-size="12" font-weight="600">Unexpected input → unknown state → attackers make the app do things you never imagined.</text>
+              <text x="360" y="316" text-anchor="middle" class="dg-sub">Injection = data executed as code — the #1 threat to secure software.</text>
+              <text x="360" y="342" text-anchor="middle" class="dg-small">Even your own DB and API responses are input. Values that passed JavaScript validation can be changed by a web proxy.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Trust boundaries start at the edge of your program — and include
+              your own database, APIs, headers and third-party code.
+            </figcaption>
+          </figure>
+
+          <h3>What counts as input?</h3>
+          <ul class="bullet-list">
+            <li>User-typed values</li>
+            <li>
+              Database data (<strong>even your own</strong>) and API responses
+              (<strong>even your own</strong>)
+            </li>
+            <li>Integrated apps, scripts, serverless apps, cloud workflows</li>
+            <li>URL parameters, cookies, hidden fields, HTTPS request headers</li>
+            <li>Config files (especially ones you don't manage), online storage</li>
+            <li>
+              External images, remotely hosted front-end frameworks, third-party
+              libraries, external services and scripts
+            </li>
+            <li>
+              Values that passed JavaScript validation (a <strong>web proxy</strong>{" "}
+              can change them afterwards)
+            </li>
+          </ul>
+          <p>
+            Even trusted, well-supported frameworks and services can be attack
+            vectors.
+          </p>
+          <div class="callout-note">
+            <p>
+              <strong>Cloud workflows:</strong> triggers that usually call
+              serverless apps.
+            </p>
+            <p>
+              <strong>Serverless:</strong> code that launches a container, runs
+              to completion, then the container is destroyed. No always-on
+              server.
+            </p>
+          </div>
+
+          <h3>The golden rule</h3>
+          <p class="border-l-4 border-[var(--sec)] pl-4 italic text-white">
+            <strong>Validate everything, every time, BEFORE using it.</strong>{" "}
+            Invalid input gets <strong>rejected</strong>. (Sanitizing, meaning
+            removing bad parts, is for special cases only.)
+          </p>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Input</th>
+                  <th>How to handle it</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Date of birth</td>
+                  <td>
+                    Correct date format, not in the future, within 100 years;
+                    clear error message
+                  </td>
+                </tr>
+                <tr>
+                  <td>First name</td>
+                  <td>
+                    Max length (e.g. 80). Reject <code>% [ &#123; &lt; |</code>.{" "}
+                    <strong>Accept</strong> apostrophes (O'Connor), hyphens,
+                    accents, other alphabets, and encode them
+                  </td>
+                </tr>
+                <tr>
+                  <td>Email</td>
+                  <td>Use your framework's built-in validator</td>
+                </tr>
+                <tr>
+                  <td>Database result shown on screen</td>
+                  <td>
+                    Validate it (could be <strong>stored XSS</strong>) and{" "}
+                    <strong>output encode</strong> it
+                  </td>
+                </tr>
+                <tr>
+                  <td>API response (e.g. address from postal code)</td>
+                  <td>
+                    Check format and length (~500 chars is plenty); all digits
+                    or code characters (<code>[ &#123; &lt; /</code>) are suspicious.
+                    Encrypt the traffic (in the app, via a service mesh, etc.)
+                  </td>
+                </tr>
+                <tr>
+                  <td>URL passed in a parameter</td>
+                  <td>
+                    Dangerous: <strong>open redirect</strong>. Accept only over
+                    TLS, validate, preferably pass it another way (see Ch. 4)
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Memory-unsafe languages (C/C++)</h3>
+          <ul class="bullet-list">
+            <li>
+              You need <strong>bounds checking</strong>.
+            </li>
+            <li>
+              <strong>Integer overflow:</strong> exceeding the max makes the
+              value roll over into negatives.
+            </li>
+            <li>
+              <strong>Buffer overflow:</strong> attacker overwrites memory.
+              Best case: crash, alert, incident response stops them. Worst case:
+              they refine the attack, take over the server and enter the
+              network.
+            </li>
+            <li>
+              <strong>Writing new low-level code? Use Rust.</strong> It's
+              memory-safe. Mozilla estimated 73% of vulnerabilities in Firefox's
+              style component wouldn't have happened in Rust. “We already know
+              C” is not an excuse.
+            </li>
+          </ul>
+
+          <h3>Error messages that echo input</h3>
+          <p>
+            The input may be malicious, so <strong>encode it</strong>. Encoding
+            depends on <strong>context</strong>:
+          </p>
+          <ul class="bullet-list">
+            <li>HTML → HTML encoding</li>
+            <li>JavaScript string → Unicode escaping</li>
+            <li>
+              Event handler → <strong>two layers</strong> (JavaScript, then
+              HTML). Avoid this if possible, or follow the OWASP XSS Prevention
+              Cheat Sheet.
+            </li>
+          </ul>
+
+          <!-- 4. Encoding and Escaping -->
+          <h2 id="encoding-escaping" data-toc>Encoding and Escaping: Disarming XSS</h2>
+          <p>
+            <strong>XSS</strong> = attacker's JavaScript running in the victim's
+            browser. It's the most common web vulnerability (estimated in over
+            two-thirds of web apps).
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 294" role="img" aria-label="Defense in depth against XSS">
+              <rect class="dg-box-red" x="30" y="18" width="660" height="40" rx="12" />
+              <text x="360" y="43" text-anchor="middle" class="dg-label">XSS = the attacker's JavaScript running in the victim's browser (in over 2/3 of web apps).</text>
+
+              <rect class="dg-box" x="30" y="78" width="190" height="92" rx="14" />
+              <text x="48" y="104" class="dg-accent" font-size="11" font-weight="700">01 · INPUT VALIDATION</text>
+              <text x="48" y="126" class="dg-label">Reject bad input</text>
+              <text x="48" y="144" class="dg-label">on the server, using</text>
+              <text x="48" y="160" class="dg-label">an allow list</text>
+
+              <path class="dg-arrow" d="M224 124 H256 M250 119 L258 124 L250 129" />
+
+              <rect class="dg-box" x="264" y="78" width="192" height="92" rx="14" />
+              <text x="282" y="104" class="dg-accent" font-size="11" font-weight="700">02 · OUTPUT ENCODING</text>
+              <text x="282" y="126" class="dg-label">Display attack code</text>
+              <text x="282" y="144" class="dg-label">as text instead of</text>
+              <text x="282" y="160" class="dg-label">running it</text>
+
+              <path class="dg-arrow" d="M460 124 H492 M486 119 L494 124 L486 129" />
+
+              <rect class="dg-box" x="500" y="78" width="190" height="92" rx="14" />
+              <text x="518" y="104" class="dg-accent" font-size="11" font-weight="700">03 · CSP</text>
+              <text x="518" y="126" class="dg-label">Content Security Policy:</text>
+              <text x="518" y="144" class="dg-label">only allow trusted</text>
+              <text x="518" y="160" class="dg-label">sources of content</text>
+
+              <rect class="dg-box-accent" x="30" y="186" width="660" height="76" rx="14" />
+              <text x="50" y="208" class="dg-title">Escaping vs Encoding</text>
+              <text x="50" y="228" class="dg-sub">Escaping: removes a character's “special powers” (usually with a \ before it)</text>
+              <text x="50" y="246" class="dg-sub">Encoding: converts to another format (URL, Base64, HTML) — easily reversed, NOT encryption</text>
+
+              <text x="360" y="282" text-anchor="middle" class="dg-accent" font-size="12" font-weight="600">Rule: encode (and escape if needed) ALL output — all modern frameworks have output encoding.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Use all three defenses together — that's defense in depth.
+            </figcaption>
+          </figure>
+
+          <p><strong>Three defenses, use all of them (defense in depth):</strong></p>
+          <ol class="bullet-list numbered">
+            <li>Input validation</li>
+            <li>Output encoding</li>
+            <li>Content Security Policy (CSP)</li>
+          </ol>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Term</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Escaping</strong></td>
+                  <td>
+                    Removes a character's “special powers”, usually with a{" "}
+                    <code>\</code> before it
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Encoding</strong></td>
+                  <td>
+                    Converts to another format (URL, Base64, HTML). Easily
+                    reversed, so <strong>not encryption</strong>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            Output encoding makes the browser <strong>display</strong> the attack
+            code as text instead of <strong>running</strong> it. All modern
+            frameworks have it.
+          </p>
+          <p><strong>Rule: encode (and escape if needed) ALL output.</strong></p>
+          <div class="callout-note">
+            <p>
+              <strong>Why XSS gets its own category:</strong> it's an injection,
+              but runs <strong>client side</strong>. Most injections run{" "}
+              <strong>server side</strong> (interpreter, OS). XSS defense =
+              validation + encoding; other injections depend mainly on
+              validation and server configuration.
+            </p>
+          </div>
+
+          <!-- 5. Third-Party Components -->
+          <h2 id="third-party" data-toc>Third-Party Components: Borrowed Code, Borrowed Risk</h2>
+          <p>
+            Every library, framework or plugin adds risk. Sometimes even the{" "}
+            <strong>unused</strong> vulnerable code can affect you.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 312" role="img" aria-label="Third-party component scanning strategy">
+              <rect class="dg-box" x="30" y="22" width="180" height="64" rx="14" />
+              <text x="120" y="48" text-anchor="middle" class="dg-title">COTS &amp; deps</text>
+              <text x="120" y="66" text-anchor="middle" class="dg-small">libraries • frameworks • plugins</text>
+
+              <path class="dg-arrow" d="M214 54 H240 M234 49 L242 54 L234 59" />
+
+              <rect class="dg-box-accent" x="246" y="22" width="180" height="64" rx="14" />
+              <text x="336" y="48" text-anchor="middle" class="dg-title">Scan them</text>
+              <text x="336" y="66" text-anchor="middle" class="dg-small">2 tools if affordable</text>
+
+              <path class="dg-arrow" d="M430 54 H456 M450 49 L458 54 L450 59" />
+
+              <rect class="dg-box-green" x="462" y="22" width="228" height="64" rx="14" />
+              <text x="576" y="48" text-anchor="middle" class="dg-title">Scan on every release</text>
+              <text x="576" y="66" text-anchor="middle" class="dg-small">built into CI/CD • daily/weekly on repo</text>
+
+              <rect class="dg-box-green" x="30" y="110" width="310" height="78" rx="14" />
+              <text x="50" y="136" class="dg-green" font-size="13" font-weight="600">Known vulnerability</text>
+              <text x="50" y="156" class="dg-label">Published (e.g. MITRE CVE) after a patch is out</text>
+              <text x="50" y="174" class="dg-sub">Scanners detect it; old components have had more time to be picked apart</text>
+
+              <rect class="dg-box-red" x="380" y="110" width="310" height="78" rx="14" />
+              <text x="400" y="136" class="dg-red" font-size="13" font-weight="600">Zero day</text>
+              <text x="400" y="156" class="dg-label">No patch yet</text>
+              <text x="400" y="174" class="dg-sub">“Dropping 0day” = release unfixed bug to pressure vendor</text>
+
+              <rect class="dg-box" x="30" y="210" width="660" height="82" rx="14" />
+              <text x="50" y="236" class="dg-accent" font-size="12" font-weight="600">Key terms</text>
+              <text x="50" y="256" class="dg-label">COTS: Commercial/Customizable/Configurable Off The Shelf (SharePoint, WordPress, MS Office, Illustrator)</text>
+              <text x="50" y="274" class="dg-label">Coordinated disclosure: report the bug to the maker or a bug bounty program</text>
+              <text x="50" y="292" class="dg-small">Bare minimum: scanning. Unknown bugs remain — high-assurance software reviews every line it depends on.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Include only what you need — when refusing a shiny library,
+              explain the risk and offer an alternative.
+            </figcaption>
+          </figure>
+
+          <h3>Key terms</h3>
+          <ul class="bullet-list">
+            <li>
+              <strong>COTS:</strong> Commercial/Customizable/Configurable Off
+              The Shelf software (SharePoint, WordPress, MS Office, Illustrator).
+            </li>
+            <li>
+              <strong>Coordinated disclosure:</strong> report the bug to the
+              maker (or a bug bounty program).
+            </li>
+            <li>
+              <strong>Known vulnerability:</strong> published (e.g. MITRE{" "}
+              <strong>CVE</strong>) after a patch is out; scanners detect it.
+            </li>
+            <li><strong>Zero day:</strong> no patch yet.</li>
+            <li>
+              <strong>“Dropping 0day”:</strong> publicly releasing an unfixed
+              bug, to pressure the vendor or show off. The author advises
+              reporting to the maker first, to protect <strong>users</strong>.
+            </li>
+          </ul>
+
+          <h3>Scanning strategy</h3>
+          <ul class="bullet-list">
+            <li>
+              Use <strong>two tools</strong> if affordable (different databases
+              and methods).
+            </li>
+            <li>
+              Scan the repository <strong>daily or weekly</strong>: rarely
+              released apps still collect new CVEs, and old components have had
+              more time to be picked apart.
+            </li>
+            <li>
+              Scan on <strong>every release</strong> (build it into{" "}
+              <strong>CI/CD</strong>).
+            </li>
+            <li>
+              This is the <strong>bare minimum</strong>: unknown bugs remain.
+              High-assurance software needs review of <strong>every line</strong>{" "}
+              it depends on.
+            </li>
+            <li>
+              Include <strong>only what you need</strong>. When refusing a shiny
+              library, explain the risk and offer an alternative.
+            </li>
+          </ul>
+          <div class="callout-note">
+            <p>
+              <strong>Privacy story:</strong> Alice's desktop calendar help page
+              told her to set her encrypted online calendar to{" "}
+              <strong>“Public”</strong> to sync it, with no warning. She filed a
+              complaint and switched software.
+            </p>
+          </div>
+
+          <!-- 6. Security Headers -->
+          <h2 id="security-headers" data-toc>Security Headers: Seatbelts for Web Apps</h2>
+          <p>
+            Settings telling the browser how to handle your app. Easy to add
+            (one line or a checkbox), life-saving in an attack.{" "}
+            <strong>Browser-based apps only</strong> (not desktop software, OSs
+            or firmware). Set on the web server or in code.{" "}
+            <strong>Always test before production.</strong> Learn more:
+            OWASP.org, SecurityHeaders.com, scotthelme.co.uk.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 404" role="img" aria-label="Security headers cheat sheet">
+              <rect class="dg-box" x="30" y="20" width="660" height="340" rx="16" />
+              <line class="dg-line" x1="30" y1="54" x2="690" y2="54" />
+              <circle cx="50" cy="37" r="4" fill="#ff6b6b" />
+              <circle cx="66" cy="37" r="4" fill="#ffd166" />
+              <circle cx="82" cy="37" r="4" fill="#6ee7a8" />
+              <text x="102" y="41" class="dg-small">HTTP response headers</text>
+
+              <text x="52" y="82" class="dg-label" font-size="10.5">Content-Security-Policy:</text>
+              <text x="300" y="82" class="dg-sub">default-src 'self'</text>
+              <text x="540" y="82" class="dg-small">XSS &amp; unapproved content</text>
+
+              <text x="52" y="112" class="dg-label" font-size="10.5">X-Frame-Options:</text>
+              <text x="300" y="112" class="dg-sub">DENY / SAMEORIGIN</text>
+              <text x="540" y="112" class="dg-small">clickjacking</text>
+
+              <text x="52" y="142" class="dg-label" font-size="10.5">X-Content-Type-Options:</text>
+              <text x="300" y="142" class="dg-sub">nosniff</text>
+              <text x="540" y="142" class="dg-small">MIME sniffing</text>
+
+              <text x="52" y="172" class="dg-label" font-size="10.5">Referrer-Policy:</text>
+              <text x="300" y="172" class="dg-sub">strict-origin-when-cross-origin</text>
+              <text x="540" y="172" class="dg-small">URL leakage</text>
+
+              <text x="52" y="202" class="dg-label" font-size="10.5">Strict-Transport-Security:</text>
+              <text x="300" y="202" class="dg-sub">max-age=31536000; includeSubDomains</text>
+              <text x="540" y="202" class="dg-small">HTTP downgrade</text>
+
+              <text x="52" y="232" class="dg-label" font-size="10.5">Permissions-Policy (Feature-Policy):</text>
+              <text x="300" y="232" class="dg-sub">camera 'none'; microphone 'none'</text>
+              <text x="540" y="232" class="dg-small">browser feature abuse</text>
+
+              <text x="52" y="262" class="dg-label" font-size="10.5">X-Permitted-Cross-Domain-Policies:</text>
+              <text x="300" y="262" class="dg-sub">none</text>
+              <text x="540" y="262" class="dg-small">Adobe cross-domain</text>
+
+              <line class="dg-line" x1="52" y1="280" x2="668" y2="280" />
+              <text x="52" y="302" class="dg-red" font-size="11" font-weight="600">Deprecated / obsolete:</text>
+              <text x="52" y="322" class="dg-small">X-XSS-Protection (can create vulnerabilities) • Public-Key-Pins (HPKP) • Expect-CT</text>
+              <text x="52" y="344" class="dg-sub">Remove X-Powered-By • ASP.NET: &lt;customHeaders&gt; • .NET Core: Nwebsec middleware</text>
+
+              <text x="360" y="386" text-anchor="middle" class="dg-sub">Test policies with csp-evaluator.withgoogle.com and SecurityHeaders.com — always test before production.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Browser-based apps only. Set headers on the web server or in
+              code, and remove fingerprinting headers like X-Powered-By.
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Header</th>
+                  <th>Protects against / does</th>
+                  <th>Recommended value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>X-XSS-Protection</code></td>
+                  <td><strong>Deprecated</strong>, can create vulnerabilities</td>
+                  <td>Don't use it</td>
+                </tr>
+                <tr>
+                  <td><code>Content-Security-Policy</code></td>
+                  <td>XSS, loading of unapproved content</td>
+                  <td>Start with <code>default-src 'self'</code></td>
+                </tr>
+                <tr>
+                  <td><code>X-Frame-Options</code></td>
+                  <td>Clickjacking</td>
+                  <td><code>DENY</code> or <code>SAMEORIGIN</code></td>
+                </tr>
+                <tr>
+                  <td><code>X-Content-Type-Options</code></td>
+                  <td>MIME sniffing</td>
+                  <td><code>nosniff</code></td>
+                </tr>
+                <tr>
+                  <td><code>Referrer-Policy</code></td>
+                  <td>URL leakage to other sites</td>
+                  <td><code>strict-origin-when-cross-origin</code></td>
+                </tr>
+                <tr>
+                  <td><code>Strict-Transport-Security</code></td>
+                  <td>HTTP downgrade</td>
+                  <td><code>max-age=31536000; includeSubDomains</code></td>
+                </tr>
+                <tr>
+                  <td><code>Feature-Policy</code></td>
+                  <td>Abuse of browser features</td>
+                  <td>Deny what you don't need</td>
+                </tr>
+                <tr>
+                  <td><code>X-Permitted-Cross-Domain-Policies</code></td>
+                  <td>Adobe cross-domain access</td>
+                  <td><code>none</code></td>
+                </tr>
+                <tr>
+                  <td><code>Expect-CT</code></td>
+                  <td>Untrustworthy certificates</td>
+                  <td>Report first, then enforce</td>
+                </tr>
+                <tr>
+                  <td><code>Public-Key-Pins</code></td>
+                  <td>Fraudulent certificates</td>
+                  <td><strong>Deprecated</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The book's ASP.NET example adds these under{" "}
+            <code>&lt;customHeaders&gt;</code> and{" "}
+            <strong>removes <code>X-Powered-By</code></strong>. In .NET Core the
+            book uses the <code>Nwebsec.AspNetCore.Middleware</code> NuGet
+            package (<code>UseHsts</code>, <code>UseXContentTypeOptions</code>,{" "}
+            <code>UseReferrerPolicy</code>, <code>UseXfo</code>,{" "}
+            <code>UseCsp</code>, <code>UseXXssProtection</code>).
+          </p>
+
+          <h3>6.1 Content-Security-Policy (CSP)</h3>
+          <p>
+            Attackers usually can't fit full malware in a 20–100 character
+            field, so their XSS <strong>calls an external script</strong>. CSP
+            makes you <strong>list every allowed source</strong>, so that call
+            fails.
+          </p>
+          <ul class="bullet-list">
+            <li>Developers find it tedious, so it's underused.</li>
+            <li>
+              <strong>Never enable it without the developers.</strong> It can
+              break the site and their trust. Test thoroughly.
+            </li>
+            <li>
+              Static, self-contained site:{" "}
+              <code>default-src 'self'; block-all-mixed-content;</code>
+            </li>
+          </ul>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Directive</th>
+                  <th>Controls</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>default-src</code></td>
+                  <td>Fallback for anything not specified. When unsure, <code>'self'</code></td>
+                </tr>
+                <tr>
+                  <td><code>script-src</code></td>
+                  <td>Scripts (domains or exact URLs)</td>
+                </tr>
+                <tr>
+                  <td><code>object-src</code></td>
+                  <td><code>&lt;object&gt;</code>, <code>&lt;embed&gt;</code>, <code>&lt;applet&gt;</code></td>
+                </tr>
+                <tr>
+                  <td><code>style-src</code></td>
+                  <td>CSS</td>
+                </tr>
+                <tr>
+                  <td><code>img-src</code></td>
+                  <td>Images</td>
+                </tr>
+                <tr>
+                  <td><code>media-src</code></td>
+                  <td>Video and audio</td>
+                </tr>
+                <tr>
+                  <td><code>frame-src</code></td>
+                  <td>Frames</td>
+                </tr>
+                <tr>
+                  <td><code>font-src</code></td>
+                  <td>Fonts</td>
+                </tr>
+                <tr>
+                  <td><code>plugin-types</code></td>
+                  <td>Types of plugins allowed</td>
+                </tr>
+                <tr>
+                  <td><code>script-nonce</code></td>
+                  <td>A one-time value a script must carry to run (see OWASP cheat sheet)</td>
+                </tr>
+                <tr>
+                  <td><code>report-uri</code></td>
+                  <td>Where reports of blocked content go</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="bullet-list">
+            <li>
+              <code>frame-ancestors</code> and <code>form-action</code>{" "}
+              <strong>do NOT fall back</strong> to <code>default-src</code>.
+            </li>
+            <li>
+              ⚠️ <code>'unsafe-inline'</code> cancels much of the protection
+              (inline scripts run again). Temporary, for testing only. Audit
+              production for it.
+            </li>
+            <li>
+              ⚠️ The book warns report URLs are public: attackers may read
+              reports or <strong>DoS/DDoS</strong> them to hide their activity.
+            </li>
+            <li>Test policies with <code>csp-evaluator.withgoogle.com</code>.</li>
+          </ul>
+
+          <pre><code>Content-Security-Policy: default-src 'self'; style-src https://*.jquery.com; script-src https://*.google.com;</code></pre>
+          <p>
+            <strong>Headers with reporting:</strong> CSP, Expect-CT,
+            Public-Key-Pins, XSS-Protection.
+          </p>
+          <div class="callout-note">
+            <p>
+              <strong>DoS</strong> overwhelms resources so nobody can use the
+              service (crashes, lost sales). It once came from one IP (easy to
+              block). <strong>DDoS</strong> comes from hundreds or thousands,
+              often compromised <strong>IoT</strong> devices.
+            </p>
+          </div>
+
+          <h3>6.2 X-Frame-Options</h3>
+          <p>
+            <strong>Clickjacking:</strong> a malicious site frames your site
+            invisibly, so the user's clicks land somewhere they didn't intend.
+            Can lead to keylogging and credential theft. Needs the user to click
+            a phishing or malicious link, so it's less common, but damage is
+            high.
+          </p>
+          <ul class="bullet-list">
+            <li><code>SAMEORIGIN</code>: only your own site can frame.</li>
+            <li><code>DENY</code>: nobody can.</li>
+            <li>
+              Superseded by CSP in modern browsers; kept for{" "}
+              <strong>older browsers</strong>.
+            </li>
+          </ul>
+
+          <h3>6.3 X-Content-Type-Options</h3>
+          <p>
+            Browsers like to <strong>guess</strong> (“sniff”) content types,
+            which can be exploited. <code>nosniff</code> (the only value) forces
+            them to use the declared type.
+          </p>
+
+          <h3>6.4 Referrer-Policy</h3>
+          <p>
+            The <strong>referrer</strong> tells the next site where you came
+            from. Great for analytics, bad for sensitive pages (mortgage,
+            medical).
+          </p>
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Value</th>
+                  <th>Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>origin</code></td>
+                  <td>Always protocol + domain only</td>
+                </tr>
+                <tr>
+                  <td><code>strict-origin-when-cross-origin</code></td>
+                  <td>
+                    Full path inside your site, origin only when leaving. Fits
+                    most sites
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>no-referrer</code></td>
+                  <td>Sends nothing. Use when in doubt</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            It can also change behavior on <strong>HTTPS → HTTP</strong>{" "}
+            downgrades.
+          </p>
+
+          <h3>6.5 Strict-Transport-Security (HSTS)</h3>
+          <p>
+            <strong>Forces HTTPS</strong>, even if the user types HTTP. The
+            browser upgrades before loading anything.
+          </p>
+          <ul class="bullet-list">
+            <li>
+              <strong>You need a certificate first</strong> from a{" "}
+              <strong>Certificate Authority (CA)</strong>, installed on your
+              server, PaaS or container.
+            </li>
+            <li>
+              Use a <strong>wildcard</strong> certificate (
+              <code>*.yourdomain.com</code>) if you have subdomains.
+            </li>
+            <li>
+              The book prefers longer certificates (1 year over 3 months) to
+              rotate less.
+            </li>
+            <li>
+              <strong>Let's Encrypt</strong> offers free certificates (the book
+              credits it to the EFF).
+            </li>
+          </ul>
+          <pre><code>Strict-Transport-Security: max-age=31536000; includeSubDomains; preload</code></pre>
+          <ul class="bullet-list">
+            <li>
+              <code>max-age</code> is in <strong>seconds</strong> (1 year =
+              31,536,000).
+            </li>
+            <li>
+              <strong>preload</strong> (submit at hstspreload.org): browsers
+              never connect unencrypted, even the first time. Not part of the
+              official HSTS spec.
+            </li>
+          </ul>
+          <div class="callout-note">
+            <p>
+              <strong>PaaS:</strong> cloud hosting where the provider handles
+              patching and upgrades.
+            </p>
+            <p>
+              <strong>EFF:</strong> non-profit protecting online privacy and
+              rights.
+            </p>
+          </div>
+
+          <h3>6.6 Feature-Policy</h3>
+          <p>
+            Allows or blocks modern browser features (camera, microphone,
+            geolocation, payment, USB, fullscreen...).
+          </p>
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Value</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>'none'</code></td><td>Not allowed</td></tr>
+                <tr><td><code>'self'</code></td><td>Your domain only</td></tr>
+                <tr><td><code>'src'</code></td><td>(iframes) content must match the origin in <code>src</code></td></tr>
+                <tr><td><code>*</code></td><td>Anyone</td></tr>
+                <tr><td><code>&lt;origin&gt;</code></td><td>Specific URLs</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code>Feature-Policy: camera 'none'; microphone 'none'; geolocation 'none'; speaker 'self'; fullscreen *</code></pre>
+          <p><strong>When in doubt, be more restrictive.</strong></p>
+
+          <h3>6.7 X-Permitted-Cross-Domain-Policies</h3>
+          <p>
+            Only for <strong>Adobe Reader/Flash</strong>. Controls whether Adobe
+            products on other sites can access your files. Flash is dead and
+            insecure: don't use it. Set <code>none</code> unless you must allow
+            specific domains.
+          </p>
+
+          <h3>6.8 Expect-CT</h3>
+          <p>
+            <strong>Certificate Transparency (CT)</strong> is a public log of
+            issued certificates, exposing CAs that issue bad ones (by mistake,
+            negligence or complicity). Repeat offenders can lose browser trust.
+            A certificate missing from the logs triggers browser warnings.
+          </p>
+          <ul class="bullet-list">
+            <li>The browser checks the logs.</li>
+            <li>
+              <code>enforce</code>: bad certificate →{" "}
+              <strong>connection terminated</strong>. Without it: report only.
+            </li>
+            <li>
+              Start in report mode, then enforce. <code>max-age</code> = how
+              long the browser caches the setting.
+            </li>
+            <li>⚠️ Report URLs aren't private.</li>
+          </ul>
+          <pre><code>Expect-CT: max-age=86400, enforce, report-uri="https://example.com/report"</code></pre>
+
+          <h3>6.9 Public Key Pinning (HPKP): deprecated</h3>
+          <ul class="bullet-list">
+            <li>
+              Trusted only specific certificates/keys for a site. Started as{" "}
+              <strong>static</strong> pins built into Chrome and Firefox, then
+              became <strong>dynamic</strong> (set by site owners, usually for
+              a year).
+            </li>
+            <li>
+              Lose your keys and your site is unreachable for up to a year:{" "}
+              <strong>“HPKP Suicide.”</strong>
+            </li>
+          </ul>
+
+          <!-- 7. Cookies -->
+          <h2 id="cookies" data-toc>Securing Your Cookies</h2>
+          <p>
+            HTTP has no memory (<strong>stateless</strong>). Cookies carry
+            session information and preferences.
+          </p>
+          <ul class="bullet-list">
+            <li>
+              Sessions belong in a <strong>session cookie</strong>: never a
+              persistent cookie, never local storage.
+            </li>
+            <li><strong>Validate</strong> cookie data.</li>
+          </ul>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 316" role="img" aria-label="Cookie security flags and CSRF">
+              <rect class="dg-box" x="30" y="20" width="440" height="196" rx="16" />
+              <text x="50" y="48" class="dg-mono">Set-Cookie: session=abc123</text>
+              <line class="dg-line" x1="50" y1="60" x2="450" y2="60" />
+
+              <text x="50" y="82" class="dg-green" font-size="11" font-weight="600">Secure</text>
+              <text x="150" y="82" class="dg-label" font-size="11">sent over HTTPS only — always</text>
+              <text x="50" y="104" class="dg-green" font-size="11" font-weight="600">HttpOnly</text>
+              <text x="150" y="104" class="dg-label" font-size="11">JavaScript can't read it — always (anti-XSS theft)</text>
+              <text x="50" y="126" class="dg-accent" font-size="11" font-weight="600">SameSite</text>
+              <text x="150" y="126" class="dg-label" font-size="11">Strict if possible, else Lax — blocks cross-site sends</text>
+              <text x="50" y="148" class="dg-accent" font-size="11" font-weight="600">Path</text>
+              <text x="150" y="148" class="dg-label" font-size="11">limits it to one app's path</text>
+              <text x="50" y="170" class="dg-accent" font-size="11" font-weight="600">Domain</text>
+              <text x="150" y="170" class="dg-label" font-size="11">omitted = host-only; parent opens subdomains</text>
+              <text x="50" y="192" class="dg-red" font-size="11" font-weight="600">Expires / Max-Age</text>
+              <text x="186" y="192" class="dg-label" font-size="11">persistent — NOT for sessions or sensitive data</text>
+
+              <rect class="dg-box-red" x="490" y="20" width="200" height="196" rx="16" />
+              <text x="510" y="48" class="dg-red" font-size="13" font-weight="600">CSRF (“sea surf”)</text>
+              <text x="510" y="72" class="dg-label" font-size="11">Attacker makes a logged-in</text>
+              <text x="510" y="88" class="dg-label" font-size="11">user perform an action.</text>
+              <text x="510" y="112" class="dg-sub" font-size="10.5">Alice logs in to a shop → clicks</text>
+              <text x="510" y="128" class="dg-sub" font-size="10.5">a phishing link → it orders to</text>
+              <text x="510" y="144" class="dg-sub" font-size="10.5">the attacker's address.</text>
+              <text x="510" y="170" class="dg-label" font-size="10.5">SameSite:</text>
+              <text x="510" y="186" class="dg-sub" font-size="10.5">Strict = own site only</text>
+              <text x="510" y="202" class="dg-sub" font-size="10.5">Lax = link ok, blocks POST</text>
+
+              <rect class="dg-box-accent" x="30" y="234" width="660" height="68" rx="14" />
+              <text x="360" y="257" text-anchor="middle" class="dg-title">Sessions belong in a session cookie — never persistent, never localStorage.</text>
+              <text x="360" y="276" text-anchor="middle" class="dg-sub">Validate cookie data • SameSite=None sends from anywhere (defaults differ — set it explicitly)</text>
+              <text x="360" y="292" text-anchor="middle" class="dg-small">Cookie prefixes (e.g. __Host-) are a defense-in-depth naming convention — not supported in all browsers.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Cookie flags are cheap to add and block whole classes of attacks.
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Setting</th>
+                  <th>What it does</th>
+                  <th>Advice</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Secure</code></td>
+                  <td>Sent over HTTPS only</td>
+                  <td>Always</td>
+                </tr>
+                <tr>
+                  <td><code>HttpOnly</code></td>
+                  <td>
+                    <strong>JavaScript can't read it</strong> (nothing to do
+                    with “HTTP only”). Protects against XSS theft
+                  </td>
+                  <td>Always</td>
+                </tr>
+                <tr>
+                  <td><code>Expires</code> / <code>Max-Age</code></td>
+                  <td>
+                    Makes the cookie <strong>persistent</strong> (
+                    <code>Max-Age=3600</code> = 1 hour)
+                  </td>
+                  <td>Not for sessions or sensitive data</td>
+                </tr>
+                <tr>
+                  <td><code>Domain</code></td>
+                  <td>
+                    Which domains/subdomains get it. Omitted ={" "}
+                    <strong>host-only</strong>
+                  </td>
+                  <td>Be as narrow as possible</td>
+                </tr>
+                <tr>
+                  <td><code>Path</code></td>
+                  <td>Limits it to one app's path</td>
+                  <td>Use when many apps share a host</td>
+                </tr>
+                <tr>
+                  <td><code>SameSite</code></td>
+                  <td>Controls cross-site sending (anti-CSRF)</td>
+                  <td><code>Strict</code> if possible, else <code>Lax</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="bullet-list">
+            <li>
+              <strong>Session cookie:</strong> dies when the session ends.{" "}
+              <strong>Persistent / tracking cookie:</strong> survives. Ask the
+              privacy team and analysts before using one.
+            </li>
+            <li>
+              <strong>Domain trap:</strong> setting the parent domain instead of{" "}
+              <code>app.yourdomain.com</code> gives <strong>every subdomain</strong>{" "}
+              access.
+            </li>
+          </ul>
+
+          <h3>SameSite and CSRF (“sea surf”)</h3>
+          <p>
+            <strong>CSRF:</strong> an attacker makes a{" "}
+            <strong>logged-in</strong> user perform an action without knowing.
+          </p>
+          <p>
+            <em>
+              Scenario: Alice is logged in to a shop, clicks a phishing link,
+              and it orders a product to the attacker's address. Users forget
+              to log out, so <strong>we</strong> must protect them.
+            </em>
+          </p>
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Value</th>
+                  <th>Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Strict</code></td>
+                  <td>Only sent for requests from your own site</td>
+                </tr>
+                <tr>
+                  <td><code>Lax</code></td>
+                  <td>
+                    Also sent when following a link to your site; blocks
+                    cross-site <strong>POST</strong>. Good compromise, not
+                    foolproof
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>None</code></td>
+                  <td>Sent from anywhere</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Default: <strong>Lax</strong> in modern browsers,{" "}
+            <strong>None</strong> in older ones.
+          </p>
+
+          <h3>Cookie prefixes</h3>
+          <p>
+            A <strong>defense-in-depth</strong> naming convention (not in all
+            browsers). The prefix is part of the name, so the server sees it.
+            The <code>__Host-</code> prefix locks the cookie to one host, useful
+            if another subdomain is compromised.
+          </p>
+
+          <!-- 8. Data Privacy and Classification -->
+          <h2 id="data-privacy" data-toc>Data Privacy and Classification</h2>
+          <ul class="bullet-list">
+            <li>
+              Follow your organization's <strong>privacy policy</strong> (what
+              you collect and how you use it). No policy? Maybe you need one.
+            </li>
+            <li>
+              <strong>Classify and label ALL data</strong> your app collects,
+              uses or creates, even “public” data. Unlabeled data gets leaked
+              by mistake.
+            </li>
+            <li>
+              Systems differ by country and employer. Ask your privacy/security
+              team.
+            </li>
+          </ul>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 236" role="img" aria-label="Data classification example">
+              <rect class="dg-box-red" x="30" y="20" width="210" height="176" rx="16" />
+              <text x="50" y="48" class="dg-red" font-size="13" font-weight="600">Harm to the country</text>
+              <text x="50" y="88" class="dg-title">Top Secret</text>
+              <line class="dg-line" x1="50" y1="102" x2="220" y2="102" />
+              <text x="50" y="130" class="dg-title">Secret</text>
+              <line class="dg-line" x1="50" y1="144" x2="220" y2="144" />
+              <text x="50" y="172" class="dg-title">Classified</text>
+
+              <rect class="dg-box-accent" x="255" y="20" width="230" height="176" rx="16" />
+              <text x="275" y="48" class="dg-accent" font-size="13" font-weight="600">Harm to individuals</text>
+              <text x="275" y="82" class="dg-label">Protected C</text>
+              <text x="275" y="98" class="dg-sub">death or irreparable damage</text>
+              <text x="275" y="128" class="dg-label">Protected B</text>
+              <text x="275" y="144" class="dg-sub">will cause harm</text>
+              <text x="275" y="172" class="dg-label">Protected A</text>
+              <text x="275" y="188" class="dg-sub">could harm or embarrass</text>
+
+              <rect class="dg-box-green" x="500" y="20" width="190" height="176" rx="16" />
+              <text x="520" y="48" class="dg-green" font-size="13" font-weight="600">No harm</text>
+              <text x="520" y="92" class="dg-title">Public</text>
+              <line class="dg-line" x1="520" y1="106" x2="670" y2="106" />
+              <text x="520" y="140" class="dg-title">Unclassified</text>
+
+              <text x="360" y="222" text-anchor="middle" class="dg-sub">Bob's example (Canadian government) — no rules at work? Use your government's standard or NIST's guide.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Classify and label every field — some databases (e.g. SQL Server)
+              support labels; otherwise add your own field.
+            </figcaption>
+          </figure>
+
+          <p><strong>Bob's example (Canadian government):</strong></p>
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Harm to the <strong>country</strong></th>
+                  <th>Harm to <strong>individuals</strong></th>
+                  <th><strong>No harm</strong></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Top Secret</td>
+                  <td>Protected C: death or irreparable damage</td>
+                  <td>Public</td>
+                </tr>
+                <tr>
+                  <td>Secret</td>
+                  <td>Protected B: will cause harm</td>
+                  <td>Unclassified</td>
+                </tr>
+                <tr>
+                  <td>Classified</td>
+                  <td>Protected A: could harm or embarrass</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="bullet-list">
+            <li>
+              Some databases (e.g. SQL Server) support classification labels;
+              otherwise add your own field (per field if sensitivity varies).
+            </li>
+            <li>
+              No rules at work? Use your government's standard or NIST's{" "}
+              <em>Guide for Mapping Types of Information and Information Systems
+              to Security Categories</em>.
+            </li>
+            <li>
+              Also keep <strong>handling documentation</strong> and ready-made
+              (ideally centralized) code/libraries. The book says this isn't a
+              project requirement itself, but should exist.
+            </li>
+          </ul>
+
+          <!-- 9. Passwords, Secrets and Accounts -->
+          <h2 id="passwords-secrets" data-toc>Passwords, Secrets and Accounts</h2>
+          <p>
+            <em>
+              Alice uses a password manager. Bob reuses the same couple of
+              passwords. Guess who sleeps better after a breach.
+            </em>
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 372" role="img" aria-label="Password managers, secret stores and password hashing">
+              <rect class="dg-box" x="25" y="20" width="212" height="232" rx="16" />
+              <text x="43" y="48" class="dg-accent" font-size="13" font-weight="600">Humans</text>
+              <text x="43" y="66" class="dg-sub">Password managers</text>
+              <text x="43" y="88" class="dg-label" font-size="10">• Unique, random, long</text>
+              <text x="43" y="102" class="dg-label" font-size="10">  passwords</text>
+              <text x="43" y="118" class="dg-label" font-size="10">• One master password to recall</text>
+              <text x="43" y="134" class="dg-label" font-size="10">• Browser plugins fill logins</text>
+              <text x="43" y="150" class="dg-label" font-size="10">• Warn on reuse, breaches,</text>
+              <text x="43" y="164" class="dg-label" font-size="10">  weak passwords, MFA options</text>
+              <text x="43" y="180" class="dg-label" font-size="10">• Secure notes for secrets</text>
+              <text x="43" y="194" class="dg-label" font-size="10">  (sensitive details)</text>
+              <text x="43" y="218" class="dg-sub" font-size="10">Developers should get one from</text>
+              <text x="43" y="232" class="dg-sub" font-size="10">their employer.</text>
+
+              <rect class="dg-box" x="254" y="20" width="212" height="232" rx="16" />
+              <text x="272" y="48" class="dg-accent" font-size="13" font-weight="600">Machines</text>
+              <text x="272" y="66" class="dg-sub">Secret stores</text>
+              <text x="272" y="88" class="dg-label" font-size="10">• Encrypted vault read by app</text>
+              <text x="272" y="102" class="dg-label" font-size="10">  or CI/CD pipeline in code</text>
+              <text x="272" y="118" class="dg-label" font-size="10">• Certificates, credentials,</text>
+              <text x="272" y="132" class="dg-label" font-size="10">  connection strings, hashes</text>
+              <text x="272" y="148" class="dg-label" font-size="10">• One service account per app</text>
+              <text x="272" y="164" class="dg-label" font-size="10">• Least privilege — no personal</text>
+              <text x="272" y="178" class="dg-label" font-size="10">  accounts, no workstation login</text>
+              <text x="272" y="202" class="dg-sub" font-size="10">Long &amp; complex, no expiry</text>
+              <text x="272" y="216" class="dg-sub" font-size="10">unless breach.</text>
+
+              <rect class="dg-box" x="483" y="20" width="212" height="232" rx="16" />
+              <text x="501" y="48" class="dg-green" font-size="13" font-weight="600">Users' passwords</text>
+              <text x="501" y="66" class="dg-sub">Salted and hashed</text>
+              <text x="501" y="88" class="dg-label" font-size="10">Password + Salt → hash() →</text>
+              <text x="501" y="102" class="dg-label" font-size="10">stored hash</text>
+              <text x="501" y="120" class="dg-label" font-size="10">• Salt: public, unique per user,</text>
+              <text x="501" y="134" class="dg-label" font-size="10">  28+ chars, stored with hash</text>
+              <text x="501" y="150" class="dg-label" font-size="10">• Pepper: secret, app-wide, in</text>
+              <text x="501" y="164" class="dg-label" font-size="10">  secret store, 32+ (128 best)</text>
+              <text x="501" y="188" class="dg-small" font-size="10">⚠ Rotating a pepper can</text>
+              <text x="501" y="202" class="dg-small" font-size="10">invalidate every password.</text>
+
+              <rect class="dg-box-red" x="25" y="264" width="670" height="94" rx="14" />
+              <text x="45" y="288" class="dg-red" font-size="12" font-weight="600">After a breach</text>
+              <text x="45" y="308" class="dg-label" font-size="11">Credential stuffing: trying leaked credentials on other sites • Variations (Password1 → Password2)</text>
+              <text x="45" y="326" class="dg-label" font-size="11">Defense: unique passwords + MFA on valuable accounts (bank, work, email, health, cards)</text>
+              <text x="45" y="344" class="dg-small" font-size="10">Better still: offload users to an identity management system.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Humans get password managers, machines get secret stores, and
+              users' passwords are stored salted + hashed.
+            </figcaption>
+          </figure>
+
+          <h3>Password managers (for humans)</h3>
+          <ul class="bullet-list">
+            <li>
+              Generate and store <strong>unique, random, long</strong> passwords;
+              you remember one (plus device passwords).
+            </li>
+            <li>Browser plugins fill logins for you.</li>
+            <li>
+              Good ones warn about reuse, breaches, weak passwords and available{" "}
+              <strong>MFA</strong>.
+            </li>
+            <li>Secure notes for sensitive details.</li>
+            <li>
+              Developers should get one from their employer. (Some of these
+              rules suit the whole IT department, not one project.)
+            </li>
+          </ul>
+
+          <h3>Attacks after a breach</h3>
+          <ul class="bullet-list">
+            <li>
+              <strong>Credential stuffing:</strong> automatically trying leaked
+              credentials on other sites.
+            </li>
+            <li>
+              <strong>Variations</strong> (<code>Password1</code> →{" "}
+              <code>Password2</code>): the book calls this{" "}
+              <em>rainbow credential stuffing</em>.
+            </li>
+            <li>
+              Defense: <strong>unique passwords + MFA</strong> on valuable
+              accounts (bank, work, email, health, cards).
+            </li>
+          </ul>
+
+          <h3>Secret stores (for machines)</h3>
+          <p>
+            An encrypted software vault your app or CI/CD pipeline reads
+            programmatically: certificates, credentials, connection strings,
+            hashes, any app secret.
+          </p>
+
+          <h3>Service accounts (identity for applications)</h3>
+          <p>Never connect your app with your personal account:</p>
+          <ul class="bullet-list">
+            <li>The app must survive you quitting</li>
+            <li>Clear <strong>monitoring</strong> and <strong>incident investigation</strong></li>
+            <li>
+              <strong>Least privilege:</strong> your account is probably
+              over-powered
+            </li>
+          </ul>
+          <p>
+            Rules: very long complex passwords, no expiry unless (suspected)
+            breach, <strong>no workstation login</strong>, access only what they
+            were made for.
+          </p>
+
+          <h3>Storing users' passwords</h3>
+          <p>
+            Store them <strong>salted and hashed</strong> (database or identity
+            provider). At login, hash the entry the same way and compare. A
+            stolen hash is useless if typed in as the password.
+          </p>
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th><strong>Salt</strong></th>
+                  <th><strong>Pepper</strong></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Secret?</td>
+                  <td>No</td>
+                  <td><strong>Yes</strong></td>
+                </tr>
+                <tr>
+                  <td>Unique per</td>
+                  <td>User</td>
+                  <td>Application (same for all its users)</td>
+                </tr>
+                <tr>
+                  <td>Stored in</td>
+                  <td>Database, next to the hash</td>
+                  <td><strong>Secret store</strong></td>
+                </tr>
+                <tr>
+                  <td>Length</td>
+                  <td>28+ characters</td>
+                  <td>32 minimum, 128 preferred</td>
+                </tr>
+                <tr>
+                  <td>Generator</td>
+                  <td>Secure random</td>
+                  <td>Secure random</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="bullet-list">
+            <li>
+              <strong>Work factor:</strong> repeat the hashing many times. Book:
+              at least 2, increase as hardware and data sensitivity demand.
+            </li>
+            <li>
+              <strong>Cracking / brute force:</strong> automated repeated
+              guessing, often with a wordlist.
+            </li>
+            <li>
+              Salt is usually enough; decide on pepper with security. ⚠️{" "}
+              <strong>Rotating a pepper can invalidate every password.</strong>
+            </li>
+            <li>
+              Better still: offload users to an <strong>identity management</strong>{" "}
+              system.
+            </li>
+          </ul>
+
+          <h3>Password policy</h3>
+          <ul class="bullet-list">
+            <li>
+              <strong>Long</strong>, not painful: allow up to 64 characters,
+              encourage <strong>passphrases</strong>.
+            </li>
+            <li>
+              Complexity: at most <strong>one</strong> of each type (upper,
+              lower, number, special).
+            </li>
+            <li>
+              <strong>No scheduled expiry</strong>; change only after breach or
+              suspicious activity.
+            </li>
+            <li>
+              <strong>Check new passwords against breaches</strong>{" "}
+              (HaveIBeenPwned, SHA-1 ranges), preserving anonymity with{" "}
+              <strong>k-anonymity</strong>.
+            </li>
+            <li>
+              Failed login: <strong>never say</strong> whether the username or
+              password was wrong (prevents <strong>user enumeration</strong>).
+            </li>
+            <li>
+              Avoid <strong>security questions</strong>: answers are often on
+              social media.
+            </li>
+          </ul>
+
+          <h3>Forgotten password: the safe flow</h3>
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 326" role="img" aria-label="Safe forgotten password reset flow">
+              <rect class="dg-box" x="30" y="24" width="152" height="58" rx="12" />
+              <text x="106" y="48" text-anchor="middle" class="dg-label" font-size="11.5">1 · Request</text>
+              <text x="106" y="64" text-anchor="middle" class="dg-small" font-size="10">user asks to reset</text>
+
+              <path class="dg-arrow" d="M186 53 H194 M190 48 L196 53 L190 58" />
+
+              <rect class="dg-box-accent" x="196" y="24" width="152" height="58" rx="12" />
+              <text x="272" y="44" text-anchor="middle" class="dg-label" font-size="11.5">2 · Verify identity</text>
+              <text x="272" y="60" text-anchor="middle" class="dg-small" font-size="10">2FA if possible</text>
+              <text x="272" y="74" text-anchor="middle" class="dg-small" font-size="10">never reveal what failed</text>
+
+              <path class="dg-arrow" d="M352 53 H360 M356 48 L362 53 L356 58" />
+
+              <rect class="dg-box" x="362" y="24" width="152" height="58" rx="12" />
+              <text x="438" y="44" text-anchor="middle" class="dg-label" font-size="11.5">3 · Send link</text>
+              <text x="438" y="60" text-anchor="middle" class="dg-small" font-size="10">out-of-band: email/SMS</text>
+              <text x="438" y="74" text-anchor="middle" class="dg-small" font-size="10">to contact on file</text>
+
+              <path class="dg-arrow" d="M518 53 H526 M522 48 L528 53 L522 58" />
+
+              <rect class="dg-box" x="528" y="24" width="162" height="58" rx="12" />
+              <text x="609" y="48" text-anchor="middle" class="dg-label" font-size="11.5">4 · Log request</text>
+              <text x="609" y="64" text-anchor="middle" class="dg-small" font-size="10">log every attempt</text>
+
+              <path class="dg-arrow" d="M609 86 V112 H600 M604 106 L594 112 L604 118" />
+
+              <rect class="dg-box" x="528" y="118" width="162" height="58" rx="12" />
+              <text x="609" y="140" text-anchor="middle" class="dg-label" font-size="11.5">5 · User changes</text>
+              <text x="609" y="156" text-anchor="middle" class="dg-label" font-size="11.5">password</text>
+              <text x="609" y="170" text-anchor="middle" class="dg-small" font-size="10">link is single-use, 1 hour</text>
+
+              <path class="dg-arrow" d="M524 147 H516 M520 142 L514 147 L520 152" />
+
+              <rect class="dg-box" x="362" y="118" width="152" height="58" rx="12" />
+              <text x="438" y="142" text-anchor="middle" class="dg-label" font-size="11.5">6 · Log change</text>
+              <text x="438" y="158" text-anchor="middle" class="dg-small" font-size="10">audit trail</text>
+
+              <path class="dg-arrow" d="M358 147 H350 M354 142 L348 147 L354 152" />
+
+              <rect class="dg-box" x="196" y="118" width="152" height="58" rx="12" />
+              <text x="272" y="140" text-anchor="middle" class="dg-label" font-size="11.5">7 · Confirm email</text>
+              <text x="272" y="156" text-anchor="middle" class="dg-small" font-size="10">no link in it</text>
+              <text x="272" y="170" text-anchor="middle" class="dg-small" font-size="10">(links look like phishing)</text>
+
+              <path class="dg-arrow" d="M192 147 H184 M188 142 L182 147 L188 152" />
+
+              <rect class="dg-box-red" x="30" y="118" width="152" height="58" rx="12" />
+              <text x="106" y="140" text-anchor="middle" class="dg-red" font-size="11.5" font-weight="600">10+ / 24h</text>
+              <text x="106" y="156" text-anchor="middle" class="dg-small" font-size="10">lock account/IP</text>
+              <text x="106" y="170" text-anchor="middle" class="dg-small" font-size="10">log &amp; alert</text>
+
+              <rect class="dg-box-accent" x="30" y="198" width="660" height="112" rx="14" />
+              <text x="48" y="222" class="dg-accent" font-size="12" font-weight="600">Reset rules</text>
+              <text x="48" y="242" class="dg-label" font-size="11">• Never reset directly on the page — send an out-of-band link to the contact</text>
+              <text x="48" y="258" class="dg-label" font-size="11">  already on file, not one typed during the process</text>
+              <text x="48" y="276" class="dg-label" font-size="11">• Verify identity first; never reveal what failed or whether the username exists</text>
+              <text x="48" y="294" class="dg-label" font-size="11">• IP hitting a non-existent account? Treat it as if it exists. Link expires in 1 hour.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Request → verify → out-of-band link → log → change → log →
+              confirmation email (without a link).
+            </figcaption>
+          </figure>
+
+          <ul class="bullet-list">
+            <li>
+              Verify identity first; never reveal what failed or whether the
+              username exists.
+            </li>
+            <li>
+              Never reset directly on the page: send an{" "}
+              <strong>out-of-band</strong> link (email/SMS) to the contact{" "}
+              <strong>on file</strong>, not one typed during the process.
+            </li>
+            <li>
+              Link is <strong>single-use</strong> and expires in{" "}
+              <strong>1 hour</strong>.
+            </li>
+            <li>
+              <strong>Log</strong> every reset and attempt.
+            </li>
+            <li>
+              Confirmation message has <strong>no link</strong> (looks like
+              phishing).
+            </li>
+            <li>
+              <strong>10+ requests/failures (or changes) in 24h:</strong> lock
+              account/IP, log, alert.
+            </li>
+            <li>
+              IP hitting a non-existent account? Treat it{" "}
+              <strong>as if it exists</strong>.
+            </li>
+          </ul>
+
+          <h3>Password rules recap</h3>
+          <ol class="bullet-list numbered">
+            <li>Hash (modern algorithm) and salt (28+ chars)</li>
+            <li>App secrets in a secret store</li>
+            <li>Unique, least-privilege service accounts per app</li>
+            <li>
+              Organization-managed password managers; no reuse or variations
+            </li>
+            <li>
+              MFA on important accounts;{" "}
+              <strong>authenticator app/device over SMS</strong>
+            </li>
+            <li>No scheduled password changes</li>
+            <li>
+              In doubt: government policy, otherwise <strong>NIST</strong> (see
+              also the OWASP Password Storage Cheat Sheet)
+            </li>
+          </ol>
+
+          <!-- 10. HTTPS Everywhere -->
+          <h2 id="https" data-toc>HTTPS Everywhere</h2>
+          <p>
+            The internet was born in <strong>clear text</strong>; security was
+            patched on later.
+          </p>
+          <p>
+            <strong>Design for the worst network</strong>: café Wi-Fi, shared
+            home Wi-Fi, hotel, workplace. Others may be{" "}
+            <strong>sniffing</strong> or doing <strong>Deep Packet Inspection</strong>{" "}
+            (inspecting packets to block, reroute or log them).
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 300" role="img" aria-label="HTTP versus HTTPS">
+              <rect class="dg-box-red" x="25" y="20" width="250" height="168" rx="16" />
+              <text x="45" y="48" class="dg-red" font-size="14" font-weight="600">HTTP · clear text</text>
+              <text x="45" y="76" class="dg-label" font-size="11.5">An attacker can:</text>
+              <text x="45" y="100" class="dg-label" font-size="11.5">• Read what users see</text>
+              <text x="45" y="122" class="dg-label" font-size="11.5">• Change it (hotel swaps in ads)</text>
+              <text x="45" y="144" class="dg-label" font-size="11.5">• Inject malware, scripts or</text>
+              <text x="45" y="160" class="dg-label" font-size="11.5">  misinformation</text>
+              <text x="45" y="180" class="dg-sub" font-size="10.5">Browsers flag HTTP as “Not secure”.</text>
+
+              <path class="dg-arrow" d="M284 104 H426 M420 99 L428 104 L420 109" />
+              <text x="356" y="88" text-anchor="middle" class="dg-accent" font-size="11" font-weight="600">redirect + HSTS</text>
+              <text x="356" y="128" text-anchor="middle" class="dg-sub" font-size="10.5">301 HTTP → HTTPS</text>
+              <text x="356" y="144" text-anchor="middle" class="dg-small" font-size="10">TLS 1.3 (1.2 acceptable)</text>
+
+              <rect class="dg-box-green" x="436" y="20" width="259" height="168" rx="16" />
+              <text x="456" y="48" class="dg-green" font-size="14" font-weight="600">HTTPS · encrypted</text>
+              <text x="456" y="76" class="dg-label" font-size="11.5">• TLS protects data in transit</text>
+              <text x="456" y="98" class="dg-label" font-size="11.5">• Resists sniffing &amp; DPI on</text>
+              <text x="456" y="114" class="dg-label" font-size="11.5">  café, hotel, shared Wi-Fi</text>
+              <text x="456" y="136" class="dg-label" font-size="11.5">• HSTS preload: browser never</text>
+              <text x="456" y="152" class="dg-label" font-size="11.5">  connects unencrypted, even first</text>
+              <text x="456" y="168" class="dg-label" font-size="11.5">  time</text>
+
+              <rect class="dg-box-accent" x="25" y="212" width="670" height="66" rx="14" />
+              <text x="360" y="238" text-anchor="middle" class="dg-title">THE RULE: Serve only over HTTPS. Redirect HTTP → HTTPS, including downgrades.</text>
+              <text x="360" y="258" text-anchor="middle" class="dg-sub">Use TLS 1.3 (1.2 if needed) • Tools: testssl.sh, sslconfig.mozilla.org, bettercrypto.org</text>
+            </svg>
+            </div>
+            <figcaption>
+              Design for the worst network — every HTTP request can be read,
+              changed or injected.
+            </figcaption>
+          </figure>
+
+          <ul class="bullet-list">
+            <li>
+              Bonus: browsers flag HTTP sites as <strong>“Not secure”</strong>.
+              Bad for business.
+            </li>
+            <li>
+              <strong>THE RULE:</strong> Serve only over HTTPS.{" "}
+              <strong>Redirect</strong> HTTP to HTTPS, including downgrade
+              attempts (headers or server settings).
+            </li>
+            <li>
+              <strong>TLS:</strong> use <strong>1.3</strong> (1.2 still
+              acceptable if needed). More in Chapter 3.
+            </li>
+            <li>
+              Resources: bettercrypto.org, sslconfig.mozilla.org,
+              wiki.mozilla.org/Security/Server_Side_TLS,{" "}
+              <strong>testssl.sh</strong>.
+            </li>
+          </ul>
+
+          <!-- 11. Comments, Backups and Frameworks -->
+          <h2 id="comments-backups" data-toc>Comments, Backups and Frameworks</h2>
+
+          <h3>Comments</h3>
+          <p>
+            Front-end comments (HTML, CSS, JS) often survive packaging, and
+            reverse engineers read them.{" "}
+            <strong>Never put secrets or sensitive info in comments.</strong>{" "}
+            Run a <strong>secret scanner</strong> on your repo/CI.
+          </p>
+
+          <h3>Backup and rollback</h3>
+          <ul class="bullet-list">
+            <li>Back up regularly (per data classification policy).</li>
+            <li>
+              <strong>Second geographic location</strong> for weekly backups.
+            </li>
+            <li>
+              Support <strong>rollback</strong> (malware, incidents, ransomware).
+            </li>
+            <li>
+              <strong>Test and practice</strong> restores.
+            </li>
+          </ul>
+
+          <h3>Framework security features</h3>
+          <p>
+            They have far more experts and testing behind them than your code.
+          </p>
+          <ul class="bullet-list">
+            <li>
+              <strong>Don't roll your own crypto.</strong> Base64 or homemade
+              scrambling is easy CTF material.
+            </li>
+            <li>
+              Same for output encoding, session management, etc. Never keep
+              sessions in local storage.
+            </li>
+            <li>
+              Missing feature? Add a trusted component; write your own only if
+              absolutely necessary.
+            </li>
+          </ul>
+
+          <!-- 12. Technical Debt -->
+          <h2 id="technical-debt" data-toc>Technical Debt = Security Debt</h2>
+          <p>
+            Technical debt: taking the quick solution now and paying in rework
+            later. Examples: hard coding, not patching or upgrading, shortcuts
+            to “just ship it.”
+          </p>
+          <p>
+            <strong>Result:</strong> you can't react fast when an incident hits.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 246" role="img" aria-label="Technical debt becomes security debt">
+              <rect class="dg-box" x="30" y="24" width="180" height="66" rx="14" />
+              <text x="120" y="52" text-anchor="middle" class="dg-label">Quick solution now</text>
+              <text x="120" y="72" text-anchor="middle" class="dg-small">hard coding • no patching • “just ship it”</text>
+              <path class="dg-arrow" d="M214 57 H252 M246 52 L254 57 L246 62" />
+              <rect class="dg-box-red" x="260" y="24" width="180" height="66" rx="14" />
+              <text x="350" y="52" text-anchor="middle" class="dg-red" font-size="13" font-weight="600">Technical debt</text>
+              <text x="350" y="72" text-anchor="middle" class="dg-small">pay in rework later</text>
+              <path class="dg-arrow" d="M444 57 H482 M476 52 L484 57 L476 62" />
+              <rect class="dg-box-red" x="490" y="24" width="200" height="66" rx="14" />
+              <text x="590" y="52" text-anchor="middle" class="dg-red" font-size="13" font-weight="600">Security debt</text>
+              <text x="590" y="72" text-anchor="middle" class="dg-small">can't react when an incident hits</text>
+
+              <rect class="dg-box-accent" x="30" y="116" width="660" height="110" rx="14" />
+              <text x="50" y="142" class="dg-accent" font-size="12" font-weight="600">Bob's old department</text>
+              <text x="50" y="164" class="dg-label" font-size="11.5">Layers of approvals (CAB, TAG, a director general who doesn't code)</text>
+              <text x="50" y="184" class="dg-label" font-size="11.5">16-month release cycle — 4 months for an emergency release</text>
+              <text x="50" y="206" class="dg-sub" font-size="10.5">After a serious incident, you can imagine the security team's face. Bob left.</text>
+            </svg>
+            </div>
+            <figcaption>
+              If changes take heroic effort, or the team is always firefighting,
+              security problems are coming.
+            </figcaption>
+          </figure>
+
+          <!-- 13. File Uploads -->
+          <h2 id="file-uploads" data-toc>File Uploads: Handle With Extreme Care</h2>
+          <p>
+            Public file upload is <strong>the riskiest feature</strong> a common
+            app can have. Prefer a well-tested third-party component.
+          </p>
+          <p>
+            <em>
+              Alice once plugged a USB of downloaded music into her work PC. A
+              hidden EXE ran, and security was at her desk in no time.
+            </em>{" "}
+            Plan for attackers <strong>and</strong> honest mistakes.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 244" role="img" aria-label="Safe file upload checklist">
+              <rect class="dg-box-accent" x="20" y="26" width="104" height="86" rx="12" />
+              <text x="72" y="56" text-anchor="middle" class="dg-label" font-size="11">1 · Upload</text>
+              <text x="72" y="76" text-anchor="middle" class="dg-small" font-size="10">untrusted file</text>
+
+              <path class="dg-arrow" d="M128 69 H136 M132 64 L138 69 L132 74" />
+
+              <rect class="dg-box" x="144" y="26" width="104" height="86" rx="12" />
+              <text x="196" y="52" text-anchor="middle" class="dg-label" font-size="11">2 · Verify</text>
+              <text x="196" y="70" text-anchor="middle" class="dg-small" font-size="10">type &amp; size</text>
+
+              <path class="dg-arrow" d="M252 69 H260 M256 64 L262 69 L256 74" />
+
+              <rect class="dg-box" x="268" y="26" width="104" height="86" rx="12" />
+              <text x="320" y="52" text-anchor="middle" class="dg-label" font-size="11">3 · Rename</text>
+              <text x="320" y="70" text-anchor="middle" class="dg-small" font-size="10">don't trust name</text>
+
+              <path class="dg-arrow" d="M376 69 H384 M380 64 L386 69 L380 74" />
+
+              <rect class="dg-box" x="392" y="26" width="104" height="86" rx="12" />
+              <text x="444" y="52" text-anchor="middle" class="dg-label" font-size="11">4 · Store away</text>
+              <text x="444" y="70" text-anchor="middle" class="dg-small" font-size="10">outside app &amp;</text>
+              <text x="444" y="84" text-anchor="middle" class="dg-small" font-size="10">web server</text>
+
+              <path class="dg-arrow" d="M500 69 H508 M504 64 L510 69 L504 74" />
+
+              <rect class="dg-box" x="516" y="26" width="104" height="86" rx="12" />
+              <text x="568" y="52" text-anchor="middle" class="dg-label" font-size="11">5 · Scan</text>
+              <text x="568" y="70" text-anchor="middle" class="dg-small" font-size="10">e.g. AssemblyLine</text>
+
+              <path class="dg-arrow" d="M624 69 H632 M628 64 L634 69 L628 74" />
+
+              <rect class="dg-box-green" x="640" y="26" width="60" height="86" rx="12" />
+              <text x="670" y="62" text-anchor="middle" class="dg-green" font-size="11" font-weight="600">Serve</text>
+              <text x="670" y="80" text-anchor="middle" class="dg-small" font-size="9">safely</text>
+
+              <rect class="dg-box-red" x="20" y="134" width="680" height="92" rx="14" />
+              <text x="40" y="160" class="dg-red" font-size="12" font-weight="600">Checklist</text>
+              <text x="40" y="182" class="dg-label" font-size="11">• Never let the user control the storage path • Scan every upload before it is served</text>
+              <text x="40" y="200" class="dg-label" font-size="11">• Allow only safer types if possible (JPG, PNG, TXT — not PDF or EXE)</text>
+              <text x="40" y="216" class="dg-small" font-size="10">OWASP File Upload Cheat Sheet • AssemblyLine: free scanner from Canada's CSE — no data sent back</text>
+            </svg>
+            </div>
+            <figcaption>
+              Public upload is the riskiest feature a common app can have — plan
+              for attackers and honest mistakes.
+            </figcaption>
+          </figure>
+
+          <ul class="bullet-list">
+            <li>Verify <strong>type</strong> and <strong>size</strong></li>
+            <li><strong>Rename</strong> the file</li>
+            <li>User <strong>never controls the storage path</strong></li>
+            <li>Store <strong>away from the app and web server</strong></li>
+            <li><strong>Scan</strong> it</li>
+            <li>
+              Allow only safer types if possible (e.g. JPG, PNG, TXT; not PDF or
+              EXE)
+            </li>
+          </ul>
+          <p>
+            Resources: OWASP File Upload Cheat Sheet; <strong>AssemblyLine</strong>,
+            a free open-source scanner from Canada's CSE that doesn't send data
+            back to the government.
+          </p>
+
+          <!-- 14. Errors, Logging and Alerts -->
+          <h2 id="errors-logging" data-toc>Errors, Logging and Alerts</h2>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 300" role="img" aria-label="Errors, logging and alerts flow">
+              <rect class="dg-box" x="25" y="24" width="146" height="66" rx="12" />
+              <text x="98" y="52" text-anchor="middle" class="dg-label" font-size="11.5">1 · Catch error</text>
+              <text x="98" y="70" text-anchor="middle" class="dg-small" font-size="10">catch everything</text>
+
+              <path class="dg-arrow" d="M175 57 H191 M185 52 L193 57 L185 62" />
+
+              <rect class="dg-box" x="197" y="24" width="146" height="66" rx="12" />
+              <text x="270" y="48" text-anchor="middle" class="dg-label" font-size="11.5">2 · Fail closed</text>
+              <text x="270" y="64" text-anchor="middle" class="dg-small" font-size="10">roll back, close what</text>
+              <text x="270" y="78" text-anchor="middle" class="dg-small" font-size="10">you opened, no unknown state</text>
+
+              <path class="dg-arrow" d="M347 57 H363 M357 52 L365 57 L357 62" />
+
+              <rect class="dg-box" x="369" y="24" width="146" height="66" rx="12" />
+              <text x="442" y="48" text-anchor="middle" class="dg-label" font-size="11.5">3 · Generic message</text>
+              <text x="442" y="64" text-anchor="middle" class="dg-small" font-size="10">no stack traces or</text>
+              <text x="442" y="78" text-anchor="middle" class="dg-small" font-size="10">database errors on screen</text>
+
+              <path class="dg-arrow" d="M519 57 H535 M529 52 L537 57 L529 62" />
+
+              <rect class="dg-box" x="541" y="24" width="154" height="66" rx="12" />
+              <text x="618" y="48" text-anchor="middle" class="dg-label" font-size="11.5">4 · Log + alert</text>
+              <text x="618" y="64" text-anchor="middle" class="dg-small" font-size="10">SIEM format, in production</text>
+              <text x="618" y="78" text-anchor="middle" class="dg-small" font-size="10">team mailbox, not a person</text>
+
+              <rect class="dg-box-red" x="25" y="112" width="330" height="76" rx="14" />
+              <text x="45" y="138" class="dg-red" font-size="12" font-weight="600">Never log</text>
+              <text x="45" y="158" class="dg-label" font-size="11">passwords, national IDs, full card numbers</text>
+              <text x="45" y="174" class="dg-label" font-size="11">(last 4 OK), name + DOB, or any PII combo</text>
+
+              <rect class="dg-box-green" x="365" y="112" width="330" height="76" rx="14" />
+              <text x="385" y="138" class="dg-green" font-size="12" font-weight="600">Log for who?</text>
+              <text x="385" y="158" class="dg-label" font-size="11">Incident responders and auditors</text>
+              <text x="385" y="174" class="dg-small" font-size="10">Decide alerts during requirements • test periodically</text>
+
+              <rect class="dg-box-accent" x="25" y="204" width="670" height="76" rx="14" />
+              <text x="45" y="230" class="dg-accent" font-size="12" font-weight="600">Alert triggers</text>
+              <text x="45" y="250" class="dg-label" font-size="11">Unknown state • access denied • workflow bypass attempts • inhuman usage</text>
+              <text x="45" y="268" class="dg-label" font-size="11">(10 logins in 1 sec, 100 in an hour) • app crash • abnormal bandwidth/CPU/storage • blocked HTTP verbs</text>
+            </svg>
+            </div>
+            <figcaption>
+              Errors must fail closed, reveal nothing useful to attackers, and
+              still produce an alert for the team.
+            </figcaption>
+          </figure>
+
+          <h3>Errors</h3>
+          <ul class="bullet-list">
+            <li>
+              Catch everything. <strong>No stack traces or database errors</strong>{" "}
+              on screen (free intel for attackers).
+            </li>
+            <li>
+              <strong>Fail closed:</strong> roll back transactions, close what
+              you opened, never enter an unknown state.
+            </li>
+          </ul>
+
+          <h3>Logging</h3>
+          <ul class="bullet-list">
+            <li>Log errors for incident responders and auditors.</li>
+            <li>
+              Match your <strong>SIEM</strong>'s format and make sure it gets
+              the logs in production.
+            </li>
+            <li>
+              <strong>Never log:</strong> passwords, national ID numbers, full
+              card numbers (last 4 OK), name + date of birth, or any combination
+              forming <strong>PII</strong>.
+            </li>
+          </ul>
+
+          <h3>Alerts</h3>
+          <p>
+            Security events must be logged <strong>and</strong> raise an alert.
+          </p>
+          <ul class="bullet-list">
+            <li>Send to a <strong>team/service mailbox</strong>, not a person.</li>
+            <li>
+              Decide during requirements; <strong>test periodically</strong>.
+            </li>
+          </ul>
+          <p>
+            <strong>Alert triggers:</strong> unknown state, access denied,
+            workflow bypass attempts, inhuman usage (10 logins in 1 sec, 100 in
+            an hour), app crash, abnormal bandwidth/CPU/storage, blocked HTTP
+            verbs.
+          </p>
+
+          <!-- 15. Input Validation -->
+          <h2 id="input-validation" data-toc>Input Validation: Server Side, Allow List</h2>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 278" role="img" aria-label="Server-side validation and allow list">
+              <rect class="dg-box" x="25" y="24" width="170" height="62" rx="12" />
+              <text x="110" y="50" text-anchor="middle" class="dg-label" font-size="11.5">Browser</text>
+              <text x="110" y="68" text-anchor="middle" class="dg-sub" font-size="10.5">JS validation ✓</text>
+
+              <path class="dg-arrow" d="M199 55 H232 M226 50 L234 55 L226 60" />
+
+              <rect class="dg-box-red" x="238" y="24" width="210" height="62" rx="12" />
+              <text x="343" y="50" text-anchor="middle" class="dg-red" font-size="11.5" font-weight="600">Web proxy</text>
+              <text x="343" y="68" text-anchor="middle" class="dg-sub" font-size="10.5">attacker edits the request</text>
+
+              <path class="dg-arrow" d="M452 55 H485 M479 50 L487 55 L479 60" />
+
+              <rect class="dg-box-green" x="491" y="24" width="204" height="62" rx="12" />
+              <text x="593" y="50" text-anchor="middle" class="dg-green" font-size="11.5" font-weight="600">Server</text>
+              <text x="593" y="68" text-anchor="middle" class="dg-sub" font-size="10.5">must validate again</text>
+
+              <rect class="dg-box-green" x="25" y="112" width="330" height="100" rx="14" />
+              <text x="45" y="138" class="dg-green" font-size="12" font-weight="600">Allow list — do this</text>
+              <text x="45" y="160" class="dg-label" font-size="11">Define what's allowed with regex, reject the rest</text>
+              <rect x="45" y="172" width="180" height="28" rx="8" fill="#101010" stroke="#ffffff14" />
+              <text x="58" y="190" class="dg-mono" fill="#A9FF5B">^[a-zA-Z]&#123;1,10&#125;$</text>
+              <text x="238" y="190" class="dg-small" font-size="10">1–10 English letters</text>
+
+              <rect class="dg-box-red" x="365" y="112" width="330" height="100" rx="14" />
+              <text x="385" y="138" class="dg-red" font-size="12" font-weight="600">Block list — avoid</text>
+              <text x="385" y="160" class="dg-label" font-size="11">Gets bypassed — there are many ways to type</text>
+              <text x="385" y="176" class="dg-label" font-size="11">a single quote for SQL injection</text>
+              <text x="385" y="198" class="dg-sub" font-size="10.5">Define what's allowed, not what's forbidden</text>
+
+              <text x="360" y="242" text-anchor="middle" class="dg-sub" font-size="11">JavaScript runs on the user's machine — a web proxy changes the request after validation and before the server.</text>
+              <text x="360" y="262" text-anchor="middle" class="dg-small" font-size="10.5">⚠ Heavy regex can be abused for DoS — alert on excessive calls.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Always validate on the server with an allow list. Client-side
+              validation is only a convenience.
+            </figcaption>
+          </figure>
+
+          <h3>Server side, always</h3>
+          <p>
+            JavaScript runs on the <strong>user's</strong> machine. A{" "}
+            <strong>web proxy</strong> changes the request <em>after</em> your
+            JS checks and <em>before</em> it reaches the server.
+          </p>
+          <pre><code>Browser (JS validation ✔) → Proxy (attacker edits) → Server (must validate again)</code></pre>
+
+          <h3>Allow list, not block list</h3>
+          <p>
+            Block lists get bypassed (there are many ways to type a single quote
+            for SQL injection). Define what's <strong>allowed</strong> with{" "}
+            <strong>regex</strong> and reject the rest.
+          </p>
+          <pre><code>^[a-zA-Z]&#123;1,10&#125;$     # username: 1-10 English letters</code></pre>
+          <p>
+            ⚠️ Heavy regex can be abused for <strong>DoS</strong>; alert on
+            excessive calls.
+          </p>
+
+          <!-- 16. Authentication and Authorization -->
+          <h2 id="authn-authz" data-toc>Authentication and Authorization</h2>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 230" role="img" aria-label="Authentication versus authorization">
+              <rect class="dg-box-accent" x="30" y="24" width="300" height="140" rx="16" />
+              <text x="50" y="54" class="dg-accent" font-size="13" font-weight="700">AuthN</text>
+              <text x="106" y="54" class="dg-title">Who are you?</text>
+              <text x="50" y="82" class="dg-label" font-size="11">Authentication method &amp; identity system</text>
+              <text x="50" y="102" class="dg-label" font-size="11">One site or many?</text>
+              <text x="50" y="128" class="dg-sub" font-size="10.5">Define in requirements</text>
+              <text x="50" y="144" class="dg-sub" font-size="10.5">(design phase is also acceptable)</text>
+
+              <path class="dg-arrow" d="M336 87 H382 M376 82 L384 87 L376 92" />
+
+              <rect class="dg-box-green" x="390" y="24" width="300" height="140" rx="16" />
+              <text x="410" y="54" class="dg-green" font-size="13" font-weight="700">AuthZ</text>
+              <text x="466" y="54" class="dg-title">What may you do?</text>
+              <text x="410" y="82" class="dg-label" font-size="11">All roles (<tspan font-weight="700" fill="#ffffff">RBAC</tspan>) up front</text>
+              <text x="410" y="102" class="dg-label" font-size="11">Automate tests for AuthZ</text>
+              <text x="410" y="122" class="dg-label" font-size="11">and rerun them often</text>
+
+              <text x="360" y="196" text-anchor="middle" class="dg-sub" font-size="11">AuthN proves identity; AuthZ decides what that identity is allowed to do — both belong in requirements.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Define every role up front and test authorization continuously.
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Question</th>
+                  <th>Define in requirements</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>AuthN</strong></td>
+                  <td>Who are you?</td>
+                  <td>
+                    Authentication method and identity system; one site or
+                    many? (design phase is also acceptable)
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>AuthZ</strong></td>
+                  <td>What may you do?</td>
+                  <td>All roles (<strong>RBAC</strong>) up front</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <strong>Automate tests</strong> for AuthZ and rerun them often.
+          </p>
+
+          <!-- 17. Parameterized Queries -->
+          <h2 id="parameterized-queries" data-toc>Parameterized Queries</h2>
+          <p>
+            Only your app, developers and DBAs should talk to the database.{" "}
+            <strong>SQL/NoSQL injection</strong> is an attacker trying to talk to
+            it directly.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 278" role="img" aria-label="Inline SQL versus parameterized queries">
+              <rect class="dg-box-red" x="30" y="24" width="310" height="150" rx="16" />
+              <text x="50" y="52" class="dg-red" font-size="13" font-weight="600">Inline SQL — bad</text>
+              <rect x="50" y="66" width="270" height="42" rx="8" fill="#101010" stroke="#ffffff14" />
+              <text x="62" y="84" class="dg-mono" fill="#ffb0b0">"SELECT * FROM users</text>
+              <text x="62" y="100" class="dg-mono" fill="#ffb0b0"> WHERE id = " + input</text>
+              <text x="50" y="132" class="dg-label" font-size="11">Concatenates input into the command</text>
+              <text x="50" y="152" class="dg-label" font-size="11">Input can become <tspan font-weight="700" fill="#ffffff">code</tspan></text>
+
+              <rect class="dg-box-green" x="380" y="24" width="310" height="150" rx="16" />
+              <text x="400" y="52" class="dg-green" font-size="13" font-weight="600">Parameterized — good</text>
+              <rect x="400" y="66" width="270" height="42" rx="8" fill="#101010" stroke="#ffffff14" />
+              <text x="412" y="84" class="dg-mono" fill="#A9FF5B">SELECT * FROM users</text>
+              <text x="412" y="100" class="dg-mono" fill="#A9FF5B">WHERE id = ?</text>
+              <text x="400" y="132" class="dg-label" font-size="11">Query and values sent separately</text>
+              <text x="400" y="152" class="dg-label" font-size="11">Input is always <tspan font-weight="700" fill="#ffffff">data</tspan></text>
+
+              <rect class="dg-box-accent" x="30" y="194" width="660" height="64" rx="14" />
+              <text x="360" y="220" text-anchor="middle" class="dg-title">Always use parameterized queries.</text>
+              <text x="360" y="240" text-anchor="middle" class="dg-sub" font-size="10.5">The book equates them with stored procedures and ranks injection #1 (OWASP Top Ten, Ch. 5).</text>
+            </svg>
+            </div>
+            <figcaption>
+              Parameterized queries keep user input as data — never executable
+              code.
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Inline SQL (bad)</th>
+                  <th>Parameterized (good)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Concatenates input into the command</td>
+                  <td>Query and values sent separately</td>
+                </tr>
+                <tr>
+                  <td>
+                    Input can become <strong>code</strong>
+                  </td>
+                  <td>
+                    Input is always <strong>data</strong>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The book equates parameterized queries with{" "}
+            <strong>stored procedures</strong>, and ranks injection as the #1
+            web risk (OWASP Top Ten, Ch. 5).
+          </p>
+          <p><strong>Always use parameterized queries.</strong></p>
+
+          <!-- 18. URL Parameters -->
+          <h2 id="url-parameters" data-toc>URL Parameters</h2>
+          <p>Users (and attackers) control the address bar.</p>
+          <ul class="bullet-list">
+            <li>
+              Change <code>id=100</code> to <code>id=101</code> and you may see{" "}
+              <strong>someone else's account</strong> (IDOR).
+            </li>
+            <li>
+              URLs get <strong>logged</strong>, so sensitive values leak.
+            </li>
+            <li>Pass only trivial things (e.g. language).</li>
+          </ul>
+
+          <!-- 19. Least Privilege -->
+          <h2 id="least-privilege" data-toc>Least Privilege</h2>
+          <ul class="bullet-list">
+            <li>
+              DB account gets <strong>CRUD only</strong>, never{" "}
+              <strong>DBO</strong>.
+            </li>
+            <li>
+              Ideally a <strong>read-only</strong> account for{" "}
+              <code>SELECT</code> and a separate one for writes.
+            </li>
+            <li>
+              A <strong>separate service account per API</strong>, with only the
+              permissions needed.
+            </li>
+            <li>
+              Code repository: write access for your team only; others read or
+              nothing.
+            </li>
+          </ul>
+
+          <!-- 20. Final checklist -->
+          <h2 id="checklist" data-toc>Final Requirements Checklist</h2>
+          <div class="checklist">
+            <div class="checklist-group">
+              <h3 class="checklist-title">Data</h3>
+              <ul class="bullet-list checklist-items">
+                <li>Encrypt at rest and in transit</li>
+                <li>Classify and label all data</li>
+                <li>HTTPS only for public sites (ideally internal too); redirect HTTP</li>
+                <li>Latest TLS (1.3)</li>
+              </ul>
+            </div>
+            <div class="checklist-group">
+              <h3 class="checklist-title">Input and output</h3>
+              <ul class="bullet-list checklist-items">
+                <li>Validate all data, even from your own DB (sanitize only in special cases)</li>
+                <li>Validate server side with an allow list</li>
+                <li>Encode/escape all output</li>
+                <li>Parameterized queries only</li>
+                <li>Nothing important in URL parameters</li>
+                <li>File uploads follow OWASP advice and get scanned</li>
+              </ul>
+            </div>
+            <div class="checklist-group">
+              <h3 class="checklist-title">Code and components</h3>
+              <ul class="bullet-list checklist-items">
+                <li>Scan third-party components before and after use</li>
+                <li>Use framework security features</li>
+                <li>Keep framework on the latest (or previous) version</li>
+                <li>Never hard code anything</li>
+                <li>No sensitive info in comments</li>
+              </ul>
+            </div>
+            <div class="checklist-group">
+              <h3 class="checklist-title">Browser</h3>
+              <ul class="bullet-list checklist-items">
+                <li>All applicable security headers</li>
+                <li>Secure cookie settings</li>
+                <li>Disable caching on sensitive pages (Cache header)</li>
+              </ul>
+            </div>
+            <div class="checklist-group">
+              <h3 class="checklist-title">Identity</h3>
+              <ul class="bullet-list checklist-items">
+                <li>Hash and salt passwords (salt 28+)</li>
+                <li>Long passwords, passphrases, breach check, no forced expiry</li>
+                <li>Allow <strong>paste</strong> in password fields; disable browser autocomplete/saving</li>
+                <li>MFA on important accounts</li>
+                <li>Team uses password managers, no reuse</li>
+                <li>Secrets in a secret store</li>
+                <li>Service accounts only, least privilege</li>
+                <li>Define roles, authentication and identity systems</li>
+              </ul>
+            </div>
+            <div class="checklist-group">
+              <h3 class="checklist-title">Errors and assurance</h3>
+              <ul class="bullet-list checklist-items">
+                <li>Catch all errors, fail closed</li>
+                <li>Generic error messages</li>
+                <li>Log errors (no sensitive data), alert on security events</li>
+                <li>Security testing before release</li>
+                <li>Threat modeling before release</li>
+                <li>Code review of security functions</li>
+                <li>Minimize the attack surface</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- 21. Reality check -->
+          <h2 id="reality-check" data-toc>Reality Check</h2>
+          <div class="reality-box">
+            <p class="text-sm text-[var(--white-icon)] mb-3">
+              Some points in the book are dated or imprecise. Keep the book's
+              version in mind for exams, and these for real work.{" "}
+              <em>(added notes, not from the chapter)</em>
+            </p>
+            <ul class="bullet-list">
+              <li>
+                <strong>Stored procedures ≠ parameterized queries.</strong> A
+                stored procedure that builds dynamic SQL by concatenation is
+                still injectable.
+              </li>
+              <li>
+                <strong>Password hashing:</strong> use Argon2id, scrypt, bcrypt
+                or PBKDF2 with the cost set per the current OWASP cheat sheet. A
+                work factor of 2 is far too low as a plain iteration count.
+                These libraries handle salts for you.
+              </li>
+              <li>
+                <strong>Headers:</strong> <code>Expect-CT</code> is obsolete,{" "}
+                <code>Feature-Policy</code> is now{" "}
+                <code>Permissions-Policy</code> (different syntax), and{" "}
+                <code>block-all-mixed-content</code> and{" "}
+                <code>plugin-types</code> are deprecated.
+              </li>
+              <li>
+                <strong>Cookie <code>Domain</code>:</strong> it can't grant access
+                to an unrelated domain. Setting it widens the cookie to that
+                domain <strong>and its subdomains</strong>.
+              </li>
+              <li>
+                <strong><code>Path</code> is not a security boundary</strong>{" "}
+                between apps on the same origin.
+              </li>
+              <li>
+                <strong>SameSite default</strong> is not <code>Lax</code> in
+                every modern browser, so set it explicitly. The attribute is
+                written <code>SameSite=Lax</code>.
+              </li>
+              <li>
+                <strong>Let's Encrypt</strong> is run by <strong>ISRG</strong>{" "}
+                (EFF was a co-founder), and it's no longer the only free CA.
+                Certificate lifetimes are now capped well under a year, so
+                automate renewal.
+              </li>
+              <li>
+                <strong>“Rainbow credential stuffing”</strong> is not a common
+                term, and isn't related to rainbow tables.
+              </li>
+            </ul>
+          </div>
+        </article>
+
+        <div class="chapter-nav mt-12 pt-8 border-t border-[#ffffff10]">
+          <a
+            href="/appsec/alice-and-bob/chapter-1/"
+            class="chapter-nav-link prev"
+          >
+            <span class="text-xs uppercase tracking-widest text-[var(--white-icon)]">
+              ← Previous
+            </span>
+            <span class="text-sm text-white">
+              Chapter 1 — Security Fundamentals
+            </span>
+          </a>
+          <span class="chapter-nav-link next disabled">
+            <span class="text-xs uppercase tracking-widest text-[var(--white-icon)]">
+              Next →
+            </span>
+            <span class="text-sm text-[var(--white-icon)]">
+              Chapter 3 — coming soon
+            </span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Desktop TOC -->
+      <aside class="hidden lg:block">
+        <div class="sticky top-28">
+          <nav aria-label="Table of contents" class="toc toc-scroll">
+            <p
+              class="text-xs uppercase tracking-widest text-[var(--white-icon)] mb-4"
+            >
+              On this page
+            </p>
+            <div class="relative">
+              <span
+                class="absolute left-0 top-0 bottom-0 w-px bg-[#ffffff14]"
+              ></span>
+              <span
+                id="toc-progress"
+                class="absolute left-0 top-0 w-[2px] h-full bg-gradient-to-b from-[var(--sec)] to-[#A9FF5B] origin-top transition-transform duration-200 ease-out"
+              ></span>
+              <ul class="space-y-0.5 pl-5">
+                {
+                  toc.map((item) => (
+                    <li>
+                      <a
+                        href={`#${item.id}`}
+                        data-toc-link={item.id}
+                        class="toc-link group block py-1.5 pr-2 text-[13px] leading-snug text-[var(--white-icon)] hover:text-white transition-colors duration-300 relative"
+                      >
+                        <span class="toc-dot absolute top-1/2 left-[-1.3rem] w-1.5 h-1.5 rounded-full bg-[var(--sec)]" />
+                        <span class="toc-label block">{item.label}</span>
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </nav>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<style is:global>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+</style>
+
+<style>
+  .writeup {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--white);
+  }
+
+  .writeup h2 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--white);
+    padding-top: 2rem;
+    scroll-margin-top: 7rem;
+  }
+
+  .writeup h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--white);
+    padding-top: 0.75rem;
+  }
+
+  .writeup strong {
+    color: #fff;
+  }
+
+  .writeup em {
+    color: var(--white-icon);
+  }
+
+  .writeup a:not(.toc-link) {
+    color: var(--sec);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .writeup code {
+    background: #1414149c;
+    border: 1px solid var(--white-icon-tr);
+    border-radius: 0.4rem;
+    padding: 0.1rem 0.4rem;
+    font-size: 0.85em;
+    color: var(--sec);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    word-break: break-word;
+  }
+
+  .writeup pre {
+    background: #1414149c;
+    border: 1px solid var(--white-icon-tr);
+    border-radius: 1rem;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+  }
+
+  .writeup pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #dfdfdf;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    word-break: normal;
+  }
+
+  .callout-quote {
+    border-left: 3px solid var(--sec);
+    padding: 0.25rem 0 0.25rem 1.1rem;
+    font-size: 1.15rem;
+    font-style: italic;
+    color: #fff;
+    background: linear-gradient(90deg, #a476ff14, transparent 70%);
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+
+  .callout-note {
+    border-left: 3px solid var(--white-icon-tr);
+    padding: 0.85rem 1.1rem;
+    border-radius: 0 0.75rem 0.75rem 0;
+    background: #1414149c;
+    font-size: 0.98rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .bullet-list {
+    list-style: none;
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .bullet-list > li {
+    position: relative;
+    padding-left: 1.15rem;
+  }
+
+  .bullet-list > li::before {
+    content: "";
+    position: absolute;
+    left: 0.15rem;
+    top: 0.8em;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--sec);
+  }
+
+  .bullet-list.numbered {
+    counter-reset: list;
+  }
+
+  .bullet-list.numbered > li {
+    padding-left: 1.75rem;
+  }
+
+  .bullet-list.numbered > li::before {
+    counter-increment: list;
+    content: counter(list);
+    width: 1.25rem;
+    height: 1.25rem;
+    top: 0.35em;
+    left: 0;
+    background: #241a38;
+    border: 1px solid #a476ff55;
+    color: var(--sec);
+    font-size: 0.72rem;
+     font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 1rem;
+    border: 1px solid var(--white-icon-tr);
+    background: #1414149c;
+  }
+
+  .content-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    line-height: 1.6;
+  }
+
+  .content-table th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sec);
+    background: #1a1a2080;
+    border-bottom: 1px solid var(--white-icon-tr);
+  }
+
+  .content-table td {
+    padding: 0.7rem 1rem;
+    vertical-align: top;
+    border-bottom: 1px solid #ffffff0a;
+    color: var(--white);
+  }
+
+  .content-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Diagrams */
+  .diagram {
+    margin: 2rem 0;
+    padding: 1rem;
+    border-radius: 1rem;
+    border: 1px solid var(--white-icon-tr);
+    background: #1414149c;
+    overflow: hidden;
+  }
+
+  .diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .diagram figcaption {
+    text-align: center;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--white-icon);
+    margin-top: 0.75rem;
+    padding: 0 0.5rem;
+  }
+
+  .diagram text {
+    font-family: "Montserrat Variable", -apple-system, system-ui, sans-serif;
+  }
+
+  .diagram .dg-box {
+    fill: #1a1a20;
+    stroke: #ffffff1c;
+    stroke-width: 1;
+  }
+
+  .diagram .dg-box-accent {
+    fill: #241a38;
+    stroke: #a476ff66;
+    stroke-width: 1;
+  }
+
+  .diagram .dg-box-green {
+    fill: #16201a;
+    stroke: #a9ff5b55;
+    stroke-width: 1;
+  }
+
+  .diagram .dg-box-red {
+    fill: #211418;
+    stroke: #ff6b6b55;
+    stroke-width: 1;
+  }
+
+  .diagram .dg-line {
+    stroke: #ffffff26;
+    stroke-width: 1.5;
+    fill: none;
+  }
+
+  .diagram .dg-arrow {
+    stroke: #a476ff99;
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .diagram .dg-dash {
+    stroke: #a476ff40;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+    fill: none;
+  }
+
+  .diagram .dg-title {
+    fill: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .diagram .dg-label {
+    fill: #dfdfdf;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .diagram .dg-sub {
+    fill: #f3f3f398;
+    font-size: 11px;
+  }
+
+  .diagram .dg-small {
+    fill: #f3f3f380;
+    font-size: 10px;
+  }
+
+  .diagram .dg-accent {
+    fill: #a476ff;
+  }
+
+  .diagram .dg-green {
+    fill: #a9ff5b;
+  }
+
+  .diagram .dg-red {
+    fill: #ff8080;
+  }
+
+  .diagram .dg-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    fill: #dfdfdf;
+  }
+
+  /* Checklist */
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .checklist-group {
+    border-radius: 1rem;
+    border: 1px solid var(--white-icon-tr);
+    background: #1414149c;
+    padding: 1rem 1.15rem;
+  }
+
+  .checklist-title {
+    color: var(--sec);
+    font-size: 1.05rem !important;
+    padding-top: 0 !important;
+    margin-bottom: 0.5rem;
+  }
+
+  .checklist-items {
+    gap: 0.3rem !important;
+  }
+
+  .checklist-items > li {
+    font-size: 0.95rem;
+  }
+
+  .checklist-items > li::before {
+    content: "";
+    width: 0.9rem;
+    height: 0.9rem;
+    top: 0.55em;
+    left: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    border: 1px solid #a476ff88;
+  }
+
+  .reality-box {
+    border-radius: 1rem;
+    border: 1px solid #ff6b6b55;
+    background: #ff6b6b0a;
+    padding: 1.25rem 1.25rem;
+  }
+
+  .chapter-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .chapter-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    border-radius: 1rem;
+    border: 1px solid var(--white-icon-tr);
+    background: #1414149c;
+    padding: 0.9rem 1.1rem;
+    transition:
+      background 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .chapter-nav-link:hover:not(.disabled) {
+    background: var(--white-icon-tr);
+    border-color: #a476ff55;
+    transform: translateY(-2px);
+  }
+
+  .chapter-nav-link.next {
+    text-align: right;
+  }
+
+  .chapter-nav-link.disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  /* TOC */
+  .toc-dot {
+    transform: translateY(-50%) scale(0);
+    transition:
+      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.3s ease;
+  }
+
+  .toc-link .toc-label {
+    transition:
+      transform 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .toc-link.active {
+    color: #fff;
+  }
+
+  .toc-link.active .toc-dot {
+    transform: translateY(-50%) scale(1);
+    box-shadow: 0 0 10px #a476ff;
+  }
+
+  .toc-link.active .toc-label {
+    transform: translateX(4px);
+    font-weight: 600;
+  }
+
+  #toc-progress {
+    transform: scaleY(0);
+  }
+
+  .toc-scroll {
+    max-height: calc(100vh - 9rem);
+    overflow-y: auto;
+    padding-right: 0.35rem;
+  }
+
+  .toc-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .toc-scroll::-webkit-scrollbar-thumb {
+    background: #ffffff20;
+    border-radius: 999px;
+  }
+
+  @media (max-width: 700px) {
+    .diagram-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .diagram-scroll svg {
+      min-width: 640px;
+    }
+
+    .content-table {
+      min-width: 520px;
+    }
+
+    .chapter-nav {
+      flex-direction: column;
+    }
+
+    .chapter-nav-link.next {
+      text-align: left;
+    }
+  }
+</style>
+
+<script>
+  const headings = Array.from(
+    document.querySelectorAll<HTMLElement>("article h2[data-toc]")
+  );
+  const links = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>("a[data-toc-link]")
+  );
+  const progress = document.getElementById("toc-progress");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let activeId: string | null = null;
+  let rafId: number | null = null;
+
+  function setActive(id: string) {
+    if (id === activeId) return;
+    activeId = id;
+    links.forEach((link) => {
+      const isActive = link.dataset.tocLink === id;
+      link.classList.toggle("active", isActive);
+      if (isActive) {
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function update() {
+    if (!headings.length) return;
+
+    const offset = 150;
+    let current = headings[0].id;
+
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top - offset <= 0) {
+        current = heading.id;
+      } else {
+        break;
+      }
+    }
+
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    if (docHeight > 0 && scrollTop >= docHeight - 4) {
+      current = headings[headings.length - 1].id;
+    }
+
+    setActive(current);
+
+    if (progress && docHeight > 0) {
+      const ratio = Math.min(1, Math.max(0, scrollTop / docHeight));
+      progress.style.transform = `scaleY(${ratio})`;
+    }
+
+    rafId = null;
+  }
+
+  function onScroll() {
+    if (rafId === null) {
+      rafId = requestAnimationFrame(update);
+    }
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+
+  links.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const id = link.dataset.tocLink;
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      const top = target.getBoundingClientRect().top + window.scrollY - 120;
+      window.scrollTo({
+        top,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+      history.replaceState(null, "", `#${id}`);
+      const mobileDetails = link.closest("details");
+      if (mobileDetails) mobileDetails.removeAttribute("open");
+    });
+  });
+
+  function centerDiagrams() {
+    document.querySelectorAll<HTMLElement>(".diagram-scroll").forEach((el) => {
+      if (el.scrollWidth > el.clientWidth) {
+        el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+      }
+    });
+  }
+
+  window.addEventListener("resize", centerDiagrams, { passive: true });
+  centerDiagrams();
+  update();
+</script>

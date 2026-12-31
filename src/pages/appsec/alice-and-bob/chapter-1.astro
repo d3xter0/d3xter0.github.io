@@ -1,0 +1,1735 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Nav from "@/components/nav.astro";
+import Footer from "@/components/footer.astro";
+
+const toc = [
+  { id: "cia-triad", label: "1. The CIA Triad" },
+  { id: "assume-breach", label: "2. Assume Breach" },
+  { id: "insider-threats", label: "3. Insider Threats" },
+  { id: "defense-in-depth", label: "4. Defense in Depth" },
+  { id: "least-privilege", label: "5. Least Privilege" },
+  { id: "supply-chain", label: "6. Supply Chain Security" },
+  { id: "security-by-obscurity", label: "7. Security by Obscurity" },
+  { id: "attack-surface", label: "8. Attack Surface Reduction" },
+  { id: "hard-coding", label: "9. Hard Coding" },
+  { id: "never-trust", label: "10. Never Trust, Always Verify" },
+  { id: "usable-security", label: "11. Usable Security" },
+  { id: "authentication", label: "12. Factors of Authentication" },
+];
+---
+
+<Layout title="Alice and Bob — Chapter 1: Security Fundamentals">
+  <Nav />
+  <main class="max-w-[1080px] mx-auto pt-28 md:pt-32 pb-16 text-[var(--white)]">
+    <a
+      href="/appsec/"
+      class="inline-flex items-center gap-2 text-sm text-[var(--white-icon)] hover:text-white transition-colors mb-8"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        class="size-4"
+      >
+        <path
+          d="M7.82843 10.9999H20V12.9999H7.82843L13.1924 18.3638L11.7782 19.778L4 11.9999L11.7782 4.22168L13.1924 5.63589L7.82843 10.9999Z"
+        ></path>
+      </svg>
+      Back to AppSec
+    </a>
+
+    <header class="mb-10">
+      <div class="flex flex-wrap items-center gap-3 mb-3 text-sm">
+        <span
+          class="px-3 py-1 rounded-full border border-1 border-[var(--white-icon-tr)] bg-[#1414149c] text-[var(--sec)]"
+        >
+          Alice and Bob
+        </span>
+        <span
+          class="px-3 py-1 rounded-full border border-1 border-[var(--white-icon-tr)] bg-[#1414149c] text-[var(--white-icon)]"
+        >
+          Chapter 01
+        </span>
+        <span
+          class="px-3 py-1 rounded-full border border-1 border-[var(--white-icon-tr)] bg-[#1414149c] text-[var(--white-icon)]"
+        >
+          Security Fundamentals
+        </span>
+      </div>
+      <h1 class="text-4xl md:text-5xl font-semibold mb-3">
+        Chapter 1: Security Fundamentals
+      </h1>
+      <p class="text-[var(--white-icon)]">
+        Notes from <span class="text-white">Alice and Bob Learn Application Security</span>{" "}
+        by Tanya Janca — when and why a security rule is needed, how to make
+        secure decisions, and how to defend them when others disagree.
+      </p>
+    </header>
+
+    <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_230px] lg:gap-12">
+      <div class="min-w-0">
+        <!-- Mobile TOC -->
+        <details
+          class="lg:hidden mb-8 rounded-2xl border border-1 border-[var(--white-icon-tr)] bg-[#1414149c]"
+        >
+          <summary
+            class="cursor-pointer list-none flex items-center justify-between px-4 py-3 text-sm text-white [&::-webkit-details-marker]:hidden"
+          >
+            <span class="flex items-center gap-2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                class="size-4 text-[var(--sec)]"
+              >
+                <path
+                  d="M3 4h18v2H3V4Zm0 7h12v2H3v-2Zm0 7h18v2H3v-2Z"></path>
+              </svg>
+              Table of contents
+            </span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              class="size-4 text-[var(--white-icon)]"
+            >
+              <path d="m12 13.172 4.95-4.95 1.414 1.414L12 15.999 5.636 9.636 7.05 8.222 12 13.172Z"
+              ></path>
+            </svg>
+          </summary>
+          <ul
+            class="px-4 pb-4 pt-2 space-y-1 border-t border-1 border-[#ffffff10]"
+          >
+            {
+              toc.map((item) => (
+                <li>
+                  <a
+                    href={`#${item.id}`}
+                    data-toc-link={item.id}
+                    class="toc-link block py-1.5 text-sm text-[var(--white-icon)] hover:text-white transition-colors"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </details>
+
+        <article class="writeup space-y-5">
+          <div
+            class="rounded-2xl border border-1 border-[var(--sec)]/30 bg-gradient-to-r from-[#241a38] to-[#1414149c] p-5"
+          >
+            <p class="text-sm md:text-base text-[var(--white)] leading-relaxed">
+              <strong class="text-[var(--sec)]">Why learn this?</strong>{" "}
+              Knowing <em>when</em> and <em>why</em> a security rule is needed
+              helps you make secure decisions, defend them when others
+              disagree, and accept the rules more easily.
+            </p>
+          </div>
+
+          <!-- 1. CIA -->
+          <h2 id="cia-triad" data-toc>CIA Triad</h2>
+          <p>
+            The mission of every IT security team is to protect the{" "}
+            <strong>Confidentiality, Integrity, and Availability</strong> of
+            systems and data. This explains inconvenient rules like no admin
+            rights or no unknown devices on the network.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 350" role="img" aria-label="CIA triad diagram">
+              <line class="dg-dash" x1="360" y1="96" x2="180" y2="282" />
+              <line class="dg-dash" x1="360" y1="96" x2="540" y2="282" />
+              <line class="dg-dash" x1="180" y1="282" x2="540" y2="282" />
+              <circle cx="360" cy="200" r="52" fill="#241a38" stroke="#a476ff66" stroke-width="1.5" />
+              <text x="360" y="196" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">CIA</text>
+              <text x="360" y="216" text-anchor="middle" class="dg-sub">Triad</text>
+
+              <rect class="dg-box-accent" x="270" y="22" width="180" height="80" rx="14" />
+              <text x="360" y="50" text-anchor="middle" class="dg-title">Confidentiality</text>
+              <text x="360" y="70" text-anchor="middle" class="dg-sub">Keeping secrets safe</text>
+              <text x="360" y="87" text-anchor="middle" class="dg-small">e.g. a CEO's diabetes data</text>
+
+              <rect class="dg-box-accent" x="56" y="240" width="220" height="84" rx="14" />
+              <text x="166" y="270" text-anchor="middle" class="dg-title">Integrity</text>
+              <text x="166" y="290" text-anchor="middle" class="dg-sub">Current, correct, accurate</text>
+              <text x="166" y="306" text-anchor="middle" class="dg-sub">not altered, even in transit</text>
+
+              <rect class="dg-box-accent" x="444" y="240" width="220" height="84" rx="14" />
+              <text x="554" y="270" text-anchor="middle" class="dg-title">Availability</text>
+              <text x="554" y="290" text-anchor="middle" class="dg-sub">Accessible when needed</text>
+              <text x="554" y="306" text-anchor="middle" class="dg-sub">e.g. a pacemaker mid-emergency</text>
+
+              <text x="360" y="343" text-anchor="middle" class="dg-sub">Priority differs by person &amp; system — privacy vs. life-or-death uptime.</text>
+            </svg>
+            </div>
+            <figcaption>
+              The CIA Triad: the three properties every security control exists
+              to protect.
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Element</th>
+                  <th>Meaning</th>
+                  <th>Short example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Confidentiality</strong></td>
+                  <td>Keeping secrets safe</td>
+                  <td>A CEO's diabetes data must not leak</td>
+                </tr>
+                <tr>
+                  <td><strong>Integrity</strong></td>
+                  <td>
+                    Data is current, correct, accurate, and not altered
+                    (including in transit); system results are precise
+                  </td>
+                  <td>Wrong medical treatment can kill</td>
+                </tr>
+                <tr>
+                  <td><strong>Availability</strong></td>
+                  <td>Systems and data are accessible when needed</td>
+                  <td>A pacemaker must work at the moment of an emergency</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="bullet-list">
+            <li>
+              <strong>Priority differs by person and system.</strong> Alice
+              (insulin monitor) cares about privacy. Bob (pacemaker) is open
+              about his condition, but availability is life-or-death for him.
+              Alice can test manually, so downtime is only inconvenient.
+            </li>
+            <li>
+              <strong>Integrity</strong> may be the most critical element for
+              medical devices.
+            </li>
+            <li>
+              <strong>Privacy matters even if you “have nothing to hide”</strong>{" "}
+              (you still use curtains).
+            </li>
+            <li>
+              <strong>Resilience improves availability.</strong> Many customers
+              move to the cloud because it is highly reliable compared to
+              in-house data centers.
+            </li>
+            <li>
+              <strong>Real-time systems</strong> (e.g., medical devices) must
+              respond almost instantly, usually in milliseconds. Most
+              applications are not real-time.
+            </li>
+            <li>
+              <strong>IoT (Internet of Things):</strong> physical products
+              connected to the internet (smart fridge, smart toaster, medical
+              implants).
+            </li>
+            <li>
+              You cannot build secure software without understanding how CIA
+              affects your team, your software, and your users.
+            </li>
+          </ul>
+
+          <!-- 2. Assume Breach -->
+          <h2 id="assume-breach" data-toc>Assume Breach</h2>
+          <blockquote class="callout-quote">
+            Design and prepare as if attackers have already got in, or will.
+          </blockquote>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 290" role="img" aria-label="Assume breach lifecycle diagram">
+              <rect class="dg-box-red" x="40" y="18" width="640" height="58" rx="14" />
+              <circle cx="66" cy="47" r="5" fill="#ff6b6b" />
+              <text x="84" y="43" class="dg-title">Assume Breach</text>
+              <text x="84" y="61" class="dg-sub">Design and prepare as if attackers have already got in — or will.</text>
+
+              <rect class="dg-box" x="40" y="104" width="145" height="118" rx="14" />
+              <text x="60" y="132" class="dg-accent" font-size="11" font-weight="700">01 · DETER</text>
+              <text x="60" y="156" class="dg-label">Make attacks</text>
+              <text x="60" y="172" class="dg-label">difficult, slow,</text>
+              <text x="60" y="188" class="dg-label">expensive &amp; risky</text>
+
+              <rect class="dg-box" x="200" y="104" width="145" height="118" rx="14" />
+              <text x="220" y="132" class="dg-accent" font-size="11" font-weight="700">02 · DETECT</text>
+              <text x="220" y="156" class="dg-label">Watch for anomalies</text>
+              <text x="220" y="172" class="dg-label">and behavior</text>
+              <text x="220" y="188" class="dg-label">changes</text>
+
+              <rect class="dg-box" x="360" y="104" width="145" height="118" rx="14" />
+              <text x="380" y="132" class="dg-accent" font-size="11" font-weight="700">03 · RESPOND</text>
+              <text x="380" y="156" class="dg-label">Log &amp; monitor so</text>
+              <text x="380" y="172" class="dg-label">you can find what</text>
+              <text x="380" y="188" class="dg-label">happened later</text>
+
+              <rect class="dg-box" x="520" y="104" width="160" height="118" rx="14" />
+              <text x="540" y="132" class="dg-accent" font-size="11" font-weight="700">04 · RECOVER</text>
+              <text x="540" y="156" class="dg-label">Reduce damage,</text>
+              <text x="540" y="172" class="dg-label">detection time &amp;</text>
+              <text x="540" y="188" class="dg-label">remediation effort</text>
+
+              <rect class="dg-box-green" x="40" y="242" width="640" height="34" rx="10" />
+              <text x="360" y="263" text-anchor="middle" class="dg-sub">Sensitive orgs: zero trust, no public file-sharing, red team exercises, leak monitoring.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Assume breach turns security from “keep them out” into deter,
+              detect, respond, and recover.
+            </figcaption>
+          </figure>
+
+          <p><strong>Goals:</strong></p>
+          <ul class="bullet-list">
+            <li>Make attacks <strong>difficult, slow, expensive, and risky</strong>.</li>
+            <li><strong>Detect and respond</strong> quickly.</li>
+            <li>
+              <strong>Log and monitor</strong>, so you can find out what
+              happened even if you notice late.
+            </li>
+            <li>Watch for <strong>anomalies</strong> and behavior changes.</li>
+            <li>
+              Reduce damage, detection time, and remediation effort.
+            </li>
+          </ul>
+
+          <p><strong>Organizations handling sensitive data:</strong></p>
+          <ul class="bullet-list">
+            <li>Never use public file-sharing services</li>
+            <li>Threat hunting and zero trust network design</li>
+            <li>
+              Authenticate to APIs, and verify data from databases and internal
+              APIs
+            </li>
+            <li>Monitor the internet for data leaks</li>
+            <li>Red team exercises (security testing in production)</li>
+            <li>
+              Automated responses to common attacks, plans for uncommon ones
+            </li>
+          </ul>
+
+          <p>
+            <strong>For normal users:</strong> full “assume breach” is
+            unrealistic, but don't upload sensitive files online, and search
+            for yourself occasionally.
+          </p>
+
+          <p>
+            <strong>Bug reports:</strong> when a serious bug is reported, start
+            incident response and assume someone may have already exploited it.
+          </p>
+          <ul class="bullet-list">
+            <li>
+              <strong>Coordinated (responsible) disclosure:</strong> a
+              vulnerability is made public only after time is given to fix it.
+            </li>
+            <li>
+              <strong>Bug bounty program:</strong> rewards and recognizes
+              researchers who report bugs.
+            </li>
+          </ul>
+
+          <!-- 3. Insider Threats -->
+          <h2 id="insider-threats" data-toc>Insider Threats</h2>
+          <p>
+            Someone with <strong>approved access</strong> (employee, consultant)
+            harms one or more parts of CIA, <strong>on purpose or by accident</strong>.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 324" role="img" aria-label="Insider threats: malicious vs accidental">
+              <rect class="dg-box-accent" x="250" y="16" width="220" height="74" rx="14" />
+              <text x="360" y="42" text-anchor="middle" class="dg-title">Insider</text>
+              <text x="360" y="60" text-anchor="middle" class="dg-sub">approved access</text>
+              <text x="360" y="76" text-anchor="middle" class="dg-small">employee • consultant</text>
+
+              <line class="dg-line" x1="300" y1="90" x2="190" y2="122" />
+              <line class="dg-line" x1="420" y1="90" x2="530" y2="122" />
+
+              <rect class="dg-box-red" x="40" y="122" width="300" height="142" rx="14" />
+              <text x="60" y="149" class="dg-red" font-size="13" font-weight="600">Malicious · on purpose</text>
+              <text x="60" y="174" class="dg-label">• Steal intellectual property &amp; sell it</text>
+              <text x="60" y="194" class="dg-label">• Delete a database + backup out of anger</text>
+              <text x="60" y="214" class="dg-label">• Plant a backdoor / take files for blackmail</text>
+              <text x="60" y="234" class="dg-label">• Delete files, then alter logs to hide it</text>
+              <text x="60" y="254" class="dg-label">• Hide a vulnerability to avoid fixing it</text>
+
+              <rect class="dg-box-green" x="380" y="122" width="300" height="142" rx="14" />
+              <text x="400" y="149" class="dg-green" font-size="13" font-weight="600">Accidental · by mistake</text>
+              <text x="400" y="174" class="dg-label">• Use software improperly (unknown state)</text>
+              <text x="400" y="194" class="dg-label">• Delete valuable data or systems</text>
+              <text x="400" y="214" class="dg-label">• Misconfigure software or networks</text>
+              <text x="400" y="234" class="dg-label">• Run a DAST tool on an internal app</text>
+              <text x="400" y="254" class="dg-sub">  → crash or polluted database</text>
+
+              <rect class="dg-box-red" x="40" y="280" width="640" height="34" rx="10" />
+              <text x="360" y="301" text-anchor="middle" fill="#ffb0b0" font-size="11">⚠ Never scan without written permission — DAST tools are forbidden on work networks and can be illegal.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Both malicious and accidental insiders break confidentiality,
+              integrity, or availability.
+            </figcaption>
+          </figure>
+
+          <h3>Malicious</h3>
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Affects</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Stealing intellectual property and selling it</td>
+                  <td>C</td>
+                </tr>
+                <tr>
+                  <td>Deleting a database and its backup out of anger</td>
+                  <td>A</td>
+                </tr>
+                <tr>
+                  <td>Planting a back door to steal from the company</td>
+                  <td>I, C</td>
+                </tr>
+                <tr>
+                  <td>Taking a coworker's files for blackmail</td>
+                  <td>C</td>
+                </tr>
+                <tr>
+                  <td>Deleting files by accident, then changing logs to hide it</td>
+                  <td>I, A</td>
+                </tr>
+                <tr>
+                  <td>Not reporting a vulnerability to avoid fixing it</td>
+                  <td>Potentially all</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Accidental</h3>
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Affects</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Using software improperly (unknown state)</td>
+                  <td>Potentially all</td>
+                </tr>
+                <tr>
+                  <td>Deleting valuable data or systems</td>
+                  <td>A</td>
+                </tr>
+                <tr>
+                  <td>Misconfiguring software or networks</td>
+                  <td>Potentially all</td>
+                </tr>
+                <tr>
+                  <td>
+                    Running a DAST tool on an internal app (crash or polluted
+                    database)
+                  </td>
+                  <td>A, I</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="callout-warning">
+            <strong>Warning:</strong> web proxies / DAST tools (web app
+            scanners) are hacker tools, usually forbidden on work networks.{" "}
+            <strong>Never scan without written permission</strong> from someone
+            with authority to give it. Doing so is a crime in many countries.
+          </p>
+
+          <!-- 4. Defense in Depth -->
+          <h2 id="defense-in-depth" data-toc>Defense in Depth</h2>
+          <p>
+            <strong>Multiple layers of security</strong>, in case one fails.
+            Layers can be processes, physical controls, software, hardware, or
+            design choices.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 330" role="img" aria-label="Defense in depth layers">
+              <rect class="dg-box" x="40" y="20" width="640" height="290" rx="22" />
+              <text x="62" y="48" class="dg-accent" font-size="13" font-weight="700">Physical</text>
+              <text x="146" y="48" class="dg-sub">locks • fences • gates • cameras • guards • dogs • sensors • alarms</text>
+
+              <rect class="dg-box" x="100" y="76" width="520" height="216" rx="18" />
+              <text x="122" y="104" class="dg-accent" font-size="13" font-weight="700">Network</text>
+              <text x="206" y="104" class="dg-sub">firewalls • IDS/IPS • SIEM • monitoring</text>
+
+              <rect class="dg-box" x="160" y="132" width="400" height="142" rx="16" />
+              <text x="182" y="160" class="dg-accent" font-size="13" font-weight="700">Software</text>
+              <text x="182" y="180" class="dg-sub">secure requirements • threat modeling • secure design</text>
+              <text x="182" y="196" class="dg-sub">secure coding • testing with multiple methods &amp; tools</text>
+
+              <rect class="dg-box-accent" x="220" y="212" width="280" height="48" rx="12" />
+              <text x="360" y="234" text-anchor="middle" class="dg-title">Data &amp; Assets</text>
+              <text x="360" y="250" text-anchor="middle" class="dg-small">the value you are protecting</text>
+            </svg>
+            </div>
+            <figcaption>
+              One layer fails → the next still protects. App example: secure
+              coding → security testing → Web Application Firewall (WAF).
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Area</th>
+                  <th>Example layers</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Software</strong></td>
+                  <td>
+                    Security requirements, threat modeling, secure design,
+                    secure coding, testing with multiple methods and tools
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Network</strong></td>
+                  <td>Monitoring, SIEM, IPS/IDS, firewalls</td>
+                </tr>
+                <tr>
+                  <td><strong>Physical</strong></td>
+                  <td>
+                    Locks, fences, barbed wire, gates, cameras, guards, dogs,
+                    motion sensors, alarms
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="bullet-list">
+            <li>
+              <strong>Threat modeling:</strong> identifying threats to an app
+              and planning how to mitigate them.
+            </li>
+            <li>
+              <strong>SIEM</strong> (Security Information and Event
+              Management): a real-time dashboard of potential security events.
+            </li>
+            <li>
+              <strong>IDS/IPS</strong> (Intrusion Detection/Prevention System):
+              detects and/or stops network attacks.
+            </li>
+            <li>
+              The hard part is deciding how many layers, especially on a small
+              budget, and convincing people that one is not enough.
+            </li>
+            <li>
+              Justify it by the <strong>value of what you protect</strong>{" "}
+              (money, reputation, national security). Don't spend $1M to
+              protect $1K, though the reverse (under-protecting) is more
+              common.
+            </li>
+          </ul>
+
+          <!-- 5. Least Privilege -->
+          <h2 id="least-privilege" data-toc>Least Privilege</h2>
+          <p>
+            Give users <strong>exactly the access they need to do their job,
+            nothing more</strong>. If an account is hijacked, the damage stays
+            limited.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 280" role="img" aria-label="Least privilege comparison">
+              <rect class="dg-box-red" x="24" y="20" width="310" height="196" rx="18" />
+              <text x="44" y="50" class="dg-red" font-size="14" font-weight="600">Over-privileged account</text>
+              <text x="44" y="68" class="dg-sub">admin rights • access to everything</text>
+              <text x="44" y="96" class="dg-label">✓ Admin rights on work desktop</text>
+              <text x="44" y="118" class="dg-label">✓ Write to all repos &amp; other teams</text>
+              <text x="44" y="140" class="dg-label">✓ Database owner (DBO)</text>
+              <text x="44" y="162" class="dg-label">✓ Full production access</text>
+              <text x="44" y="184" class="dg-label">✓ Delete users &amp; data</text>
+              <text x="44" y="204" class="dg-sub">One stolen account = maximum damage</text>
+
+              <circle cx="360" cy="118" r="20" fill="#141414" stroke="#ffffff22" />
+              <text x="360" y="123" text-anchor="middle" class="dg-accent" font-size="11" font-weight="700">VS</text>
+
+              <rect class="dg-box-green" x="386" y="20" width="310" height="196" rx="18" />
+              <text x="406" y="50" class="dg-green" font-size="14" font-weight="600">Least privilege</text>
+              <text x="406" y="68" class="dg-sub">exactly what the job needs — nothing more</text>
+              <text x="406" y="96" class="dg-label">✓ Read access to the team's code</text>
+              <text x="406" y="118" class="dg-label">✓ Write access to own projects only</text>
+              <text x="406" y="140" class="dg-label">✓ Service accounts: read-only / read-write</text>
+              <text x="406" y="162" class="dg-label">✗ Never database owner (DBO)</text>
+              <text x="406" y="184" class="dg-label">✗ No admin rights, no other teams' repos</text>
+              <text x="406" y="204" class="dg-sub">Stolen account = limited blast radius</text>
+
+              <text x="360" y="250" text-anchor="middle" class="dg-sub">Developers and system admins are prime targets — they have the most privileges.</text>
+              <text x="360" y="268" text-anchor="middle" class="dg-small">A read-only account cannot change or delete data, though it could still copy it.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Least privilege limits what an attacker can do with a hijacked
+              account.
+            </figcaption>
+          </figure>
+
+          <ul class="bullet-list">
+            <li>Extra approval to enter sensitive areas</li>
+            <li>No admin rights on your work desktop</li>
+            <li>
+              Read access to your team's code, write access to your projects
+              only, no access to other teams' repositories
+            </li>
+            <li>
+              App service accounts get only read/write (or read only),{" "}
+              <strong>never database owner (DBO)</strong>. A read-only account
+              can't change or delete data, though it could still copy it.
+            </li>
+          </ul>
+
+          <p>
+            <strong>Developers and system admins are prime targets</strong>{" "}
+            because they have the most privileges.
+          </p>
+
+          <!-- 6. Supply Chain -->
+          <h2 id="supply-chain" data-toc>Supply Chain Security</h2>
+          <p>
+            The <strong>supply chain</strong> is everything and everyone needed
+            to make a product: suppliers, materials, people, information,
+            licenses. Each part depends on the one before it. A problem in any
+            part (e.g., toxic glue in a toy kit) affects the final product, even
+            if unintentional.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 300" role="img" aria-label="Software supply chain diagram">
+              <rect class="dg-box" x="50" y="28" width="140" height="64" rx="14" />
+              <text x="120" y="56" text-anchor="middle" class="dg-title">Supplier</text>
+              <text x="120" y="74" text-anchor="middle" class="dg-small">materials &amp; people</text>
+
+              <rect class="dg-box-accent" x="210" y="28" width="140" height="64" rx="14" />
+              <text x="280" y="56" text-anchor="middle" class="dg-title">Dependency</text>
+              <text x="280" y="74" text-anchor="middle" class="dg-small">library • framework • API</text>
+
+              <rect class="dg-box" x="370" y="28" width="140" height="64" rx="14" />
+              <text x="440" y="56" text-anchor="middle" class="dg-title">Your App</text>
+              <text x="440" y="74" text-anchor="middle" class="dg-small">20–40% original code</text>
+
+              <rect class="dg-box" x="530" y="28" width="140" height="64" rx="14" />
+              <text x="600" y="56" text-anchor="middle" class="dg-title">Your Users</text>
+              <text x="600" y="74" text-anchor="middle" class="dg-small">a flaw reaches everyone</text>
+
+              <path class="dg-arrow" d="M194 60 H204 M200 55 L206 60 L200 65" />
+              <path class="dg-arrow" d="M354 60 H364 M360 55 L366 60 L360 65" />
+              <path class="dg-arrow" d="M514 60 H524 M520 55 L526 60 L520 65" />
+
+              <rect x="50" y="128" width="186" height="36" rx="10" fill="#A9FF5B1a" stroke="#A9FF5B55" />
+              <text x="143" y="151" text-anchor="middle" class="dg-green" font-size="11">20–40% original code</text>
+              <rect x="236" y="128" width="434" height="36" rx="10" fill="#a476ff1a" stroke="#a476ff55" />
+              <text x="453" y="151" text-anchor="middle" class="dg-accent" font-size="11">60–80% dependencies — maintained by others</text>
+
+              <rect class="dg-box-red" x="50" y="196" width="620" height="80" rx="14" />
+              <text x="70" y="222" class="dg-red" font-size="13" font-weight="600">Supply chain attack: event-stream (2018)</text>
+              <text x="70" y="244" class="dg-label">A new maintainer added malicious code to the Node.js package</text>
+              <text x="70" y="262" class="dg-label">and used it to steal bitcoin from Copay wallets.</text>
+            </svg>
+            </div>
+            <figcaption>
+              A flaw in a dependency becomes a flaw in your app. Attacks can
+              target libraries, firmware, and even hardware.
+            </figcaption>
+          </figure>
+
+          <p><strong>In software:</strong></p>
+          <ul class="bullet-list">
+            <li>
+              It includes frameworks, libraries, and APIs, which often depend
+              on other components maintained by others.
+            </li>
+            <li>
+              Only about <strong>20–40%</strong> of a modern app is original
+              code. The rest is <strong>dependencies</strong>.
+            </li>
+            <li>A flaw in a dependency becomes a flaw in your app.</li>
+          </ul>
+
+          <p><strong>How to reduce risk:</strong></p>
+          <ul class="bullet-list">
+            <li>Use <strong>fewer dependencies</strong> and vet them carefully.</li>
+            <li>
+              Scan them for known vulnerabilities (some tools are free), both
+              on every release and regularly on the repository.
+            </li>
+            <li>
+              Choose components from known companies or respected open source
+              groups.
+            </li>
+          </ul>
+
+          <!-- 7. Security by Obscurity -->
+          <h2 id="security-by-obscurity" data-toc>Security by Obscurity</h2>
+          <p>
+            The idea that <strong>hiding something makes it safer</strong>.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 300" role="img" aria-label="Security by obscurity diagram">
+              <rect class="dg-box" x="40" y="20" width="300" height="172" rx="18" />
+              <text x="60" y="50" class="dg-accent" font-size="14" font-weight="600">Obscurity tactics</text>
+              <text x="60" y="68" class="dg-sub">makes it harder — not safe</text>
+              <text x="60" y="96" class="dg-label">• Keep source code private</text>
+              <text x="60" y="118" class="dg-label">• Obfuscation: Base64, Hex, XOR, custom</text>
+              <text x="60" y="140" class="dg-label">• Hide the Wi-Fi name (SSID)</text>
+              <text x="60" y="162" class="dg-label">• Run a web server without a domain</text>
+              <text x="60" y="181" class="dg-small">Simple encoding is easy for professionals to break.</text>
+
+              <rect class="dg-box" x="380" y="20" width="300" height="172" rx="18" />
+              <text x="400" y="50" class="dg-red" font-size="14" font-weight="600">The “open is safer” myth</text>
+              <text x="400" y="68" class="dg-sub">claim: more eyes review open source</text>
+              <text x="400" y="96" class="dg-label">• Researchers rarely review code for free</text>
+              <text x="400" y="118" class="dg-label">• Reported flaws aren't always fixed</text>
+              <text x="400" y="140" class="dg-label">• Finders may sell bugs on the black market</text>
+              <text x="400" y="168" class="dg-small">In practice, “security by being open” is rarely true.</text>
+
+              <rect class="dg-box-green" x="40" y="212" width="640" height="62" rx="14" />
+              <text x="360" y="238" text-anchor="middle" class="dg-title">Bottom line: weak on its own — but useful as ONE layer.</text>
+              <text x="360" y="258" text-anchor="middle" class="dg-sub">Use it as part of defense in depth, never as your only defense.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Hiding raises the cost slightly, but it is not a substitute for
+              real security controls.
+            </figcaption>
+          </figure>
+
+          <p><strong>The opposite, “security by being open”:</strong> the claim that open source is safer because more people review it. In practice this is rarely true:</p>
+          <ul class="bullet-list">
+            <li>Researchers rarely review code for free.</li>
+            <li>Reported flaws aren't always fixed.</li>
+            <li>Finders may sell vulnerabilities on the black market.</li>
+          </ul>
+          <p>
+            <strong>Bottom line:</strong> weak on its own, but{" "}
+            <strong>useful as one layer</strong> of defense in depth.
+          </p>
+
+          <!-- 8. Attack Surface Reduction -->
+          <h2 id="attack-surface" data-toc>Attack Surface Reduction</h2>
+          <p>
+            <strong>Attack surface</strong> = every part of an app an attacker
+            could reach (features, inputs, pages, buttons). Smaller app =
+            smaller surface.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 250" role="img" aria-label="Attack surface reduction diagram">
+              <rect class="dg-box-red" x="30" y="20" width="320" height="212" rx="18" />
+              <text x="48" y="48" class="dg-red" font-size="13" font-weight="600">Before · large attack surface</text>
+
+              <rect x="46" y="64" width="62" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="77" y="80" text-anchor="middle" class="dg-label" font-size="11">Login</text>
+              <rect x="114" y="64" width="68" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="148" y="80" text-anchor="middle" class="dg-label" font-size="11">Upload</text>
+              <rect x="188" y="64" width="64" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="220" y="80" text-anchor="middle" class="dg-label" font-size="11">Search</text>
+              <rect x="258" y="64" width="76" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="296" y="80" text-anchor="middle" class="dg-label" font-size="11">Debug API</text>
+
+              <rect x="46" y="96" width="92" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="92" y="112" text-anchor="middle" class="dg-label" font-size="11">Admin panel</text>
+              <rect x="146" y="96" width="86" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="189" y="112" text-anchor="middle" class="dg-label" font-size="11">Legacy /v1</text>
+              <rect x="240" y="96" width="82" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="281" y="112" text-anchor="middle" class="dg-label" font-size="11">WebSocket</text>
+
+              <rect x="46" y="128" width="118" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="105" y="144" text-anchor="middle" class="dg-label" font-size="11">Unused Bluetooth</text>
+              <rect x="172" y="128" width="94" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="219" y="144" text-anchor="middle" class="dg-label" font-size="11">Hidden button</text>
+              <rect x="274" y="128" width="60" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="304" y="144" text-anchor="middle" class="dg-label" font-size="11">Beta flag</text>
+
+              <rect x="46" y="160" width="104" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="98" y="176" text-anchor="middle" class="dg-label" font-size="11">Old export API</text>
+              <rect x="158" y="160" width="130" height="24" rx="8" fill="#ff6b6b14" stroke="#ff6b6b55" />
+              <text x="223" y="176" text-anchor="middle" class="dg-label" font-size="11">Unfinished feature</text>
+
+              <text x="48" y="206" class="dg-sub">Forgotten features stay testable &amp; hackable.</text>
+              <text x="48" y="222" class="dg-small">Hiding or graying out a button is not enough.</text>
+
+              <line class="dg-arrow" x1="356" y1="126" x2="390" y2="126" />
+              <path class="dg-arrow" d="M385 121 L391 126 L385 131" />
+              <text x="374" y="110" text-anchor="middle" class="dg-accent" font-size="10">remove</text>
+
+              <rect class="dg-box-green" x="400" y="20" width="290" height="212" rx="18" />
+              <text x="418" y="48" class="dg-green" font-size="13" font-weight="600">After · reduced surface</text>
+              <rect x="418" y="64" width="62" height="24" rx="8" fill="#A9FF5B14" stroke="#A9FF5B55" />
+              <text x="449" y="80" text-anchor="middle" class="dg-label" font-size="11">Login</text>
+              <rect x="486" y="64" width="68" height="24" rx="8" fill="#A9FF5B14" stroke="#A9FF5B55" />
+              <text x="520" y="80" text-anchor="middle" class="dg-label" font-size="11">Upload</text>
+              <rect x="418" y="96" width="84" height="24" rx="8" fill="#A9FF5B14" stroke="#A9FF5B55" />
+              <text x="460" y="112" text-anchor="middle" class="dg-label" font-size="11">Core API</text>
+
+              <text x="418" y="156" class="dg-label">✓ Everything not required is deleted</text>
+              <text x="418" y="178" class="dg-label">✓ Smaller app = smaller surface</text>
+              <text x="418" y="200" class="dg-label">✓ Less code to test and harden</text>
+              <text x="418" y="222" class="dg-small">Remove unfinished features completely.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Delete unused features and endpoints instead of disabling them —
+              the code still ships and can still be reached.
+            </figcaption>
+          </figure>
+
+          <ul class="bullet-list">
+            <li><strong>Remove anything not required.</strong></li>
+            <li>
+              Remove unfinished features completely. Hiding or graying out a
+              button is not enough, because that code isn't tested or hardened.
+            </li>
+            <li>Remove unused features in legacy software.</li>
+            <li>
+              For devices: turn off Bluetooth discoverability, hide the SSID,
+              or avoid “smart” features you don't need.
+            </li>
+          </ul>
+
+          <!-- 9. Hard Coding -->
+          <h2 id="hard-coding" data-toc>Hard Coding</h2>
+          <p>
+            Writing values <strong>directly into the code</strong> instead of
+            getting them from the user, database, or API.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 300" role="img" aria-label="Hard coding risks diagram">
+              <rect class="dg-box" x="40" y="20" width="640" height="150" rx="16" />
+              <line class="dg-line" x1="40" y1="52" x2="680" y2="52" />
+              <circle cx="62" cy="36" r="4" fill="#ff6b6b" />
+              <circle cx="78" cy="36" r="4" fill="#ffd166" />
+              <circle cx="94" cy="36" r="4" fill="#6ee7a8" />
+              <text x="116" y="40" class="dg-small">config.js</text>
+
+              <rect x="186" y="66" width="252" height="24" rx="6" fill="#ff6b6b18" stroke="#ff6b6b40" />
+              <text x="64" y="82" class="dg-mono">const API_KEY =</text>
+              <text x="196" y="82" class="dg-mono" fill="#ffb0b0">"sk_live_9f2a..."</text>
+              <text x="454" y="82" class="dg-mono" fill="#ffd166">// secret in source</text>
+
+              <text x="64" y="106" class="dg-mono">const DB_PASSWORD =</text>
+              <text x="230" y="106" class="dg-mono" fill="#ffb0b0">"P@ssw0rd!"</text>
+              <text x="454" y="106" class="dg-mono" fill="#ffd166">// leaks with repo</text>
+
+              <text x="64" y="130" class="dg-mono">function total() &#123; return 8; &#125;</text>
+              <text x="454" y="130" class="dg-mono" fill="#ffd166">// always 8</text>
+
+              <text x="64" y="154" class="dg-mono" fill="#9a9a9a">// hard-coded output, not from the user or DB</text>
+
+              <rect class="dg-box-red" x="40" y="190" width="310" height="80" rx="14" />
+              <text x="60" y="218" class="dg-red" font-size="13" font-weight="600">1 · You can't trust the output</text>
+              <text x="60" y="240" class="dg-label">A calculator that always shows 8.</text>
+              <text x="60" y="258" class="dg-sub">Usually signals poor development.</text>
+
+              <rect class="dg-box-red" x="370" y="190" width="310" height="80" rx="14" />
+              <text x="390" y="218" class="dg-red" font-size="13" font-weight="600">2 · Secrets are exposed</text>
+              <text x="390" y="240" class="dg-label">Passwords, API keys, hashes visible</text>
+              <text x="390" y="258" class="dg-label">to anyone with the source code.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Find one hard-coded value? Search the whole app for more.
+            </figcaption>
+          </figure>
+
+          <p><strong>Why it's a risk:</strong></p>
+          <ol class="bullet-list numbered">
+            <li>
+              You <strong>can't trust the output</strong> (a calculator that
+              always shows 8).
+            </li>
+            <li>
+              Hard-coded values are often <strong>secrets</strong> (passwords,
+              API keys, hashes), visible to anyone with the source code.
+            </li>
+          </ol>
+          <p>
+            It usually signals poor development (with some exceptions). If you
+            find one instance, <strong>search the whole app</strong> for more.
+          </p>
+
+          <!-- 10. Never Trust, Always Verify -->
+          <h2 id="never-trust" data-toc>Never Trust, Always Verify</h2>
+          <p>
+            <strong>The most important lesson:</strong> never trust anything
+            outside your own application.
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 320" role="img" aria-label="Never trust always verify flow diagram">
+              <rect class="dg-box" x="20" y="34" width="110" height="68" rx="12" />
+              <text x="75" y="62" text-anchor="middle" class="dg-label">Browser / User</text>
+              <text x="75" y="80" text-anchor="middle" class="dg-small">untrusted input</text>
+
+              <rect class="dg-box-accent" x="170" y="34" width="100" height="68" rx="12" />
+              <text x="220" y="62" text-anchor="middle" class="dg-label">App</text>
+              <text x="220" y="80" text-anchor="middle" class="dg-small">every page</text>
+
+              <rect class="dg-box" x="310" y="34" width="100" height="68" rx="12" />
+              <text x="360" y="62" text-anchor="middle" class="dg-label">API #1</text>
+              <text x="360" y="80" text-anchor="middle" class="dg-small">re-check here</text>
+
+              <rect class="dg-box" x="450" y="34" width="100" height="68" rx="12" />
+              <text x="500" y="62" text-anchor="middle" class="dg-label">API #2</text>
+              <text x="500" y="80" text-anchor="middle" class="dg-small">re-check here</text>
+
+              <rect class="dg-box" x="590" y="34" width="110" height="68" rx="12" />
+              <text x="645" y="62" text-anchor="middle" class="dg-label">Database</text>
+              <text x="645" y="80" text-anchor="middle" class="dg-small">validate output too</text>
+
+              <line class="dg-arrow" x1="130" y1="68" x2="139" y2="68" />
+              <line class="dg-arrow" x1="270" y1="68" x2="279" y2="68" />
+              <line class="dg-arrow" x1="410" y1="68" x2="419" y2="68" />
+              <line class="dg-arrow" x1="550" y1="68" x2="559" y2="68" />
+
+              <circle cx="152" cy="68" r="12" fill="#141414" stroke="#a476ff66" />
+              <text x="152" y="72" text-anchor="middle" class="dg-accent" font-size="11">✓</text>
+              <circle cx="292" cy="68" r="12" fill="#141414" stroke="#a476ff66" />
+              <text x="292" y="72" text-anchor="middle" class="dg-accent" font-size="11">✓</text>
+              <circle cx="432" cy="68" r="12" fill="#141414" stroke="#a476ff66" />
+              <text x="432" y="72" text-anchor="middle" class="dg-accent" font-size="11">✓</text>
+              <circle cx="572" cy="68" r="12" fill="#141414" stroke="#a476ff66" />
+              <text x="572" y="72" text-anchor="middle" class="dg-accent" font-size="11">✓</text>
+
+              <text x="360" y="128" text-anchor="middle" class="dg-sub">Authenticate, authorize, and validate input at EVERY step — being behind a firewall is not trust.</text>
+
+              <rect class="dg-box" x="40" y="166" width="310" height="140" rx="14" />
+              <text x="60" y="194" class="dg-accent" font-size="13" font-weight="600">Always verify</text>
+              <text x="60" y="218" class="dg-label">• APIs: right API &amp; authorized action</text>
+              <text x="60" y="238" class="dg-label">• Data: type, format, length — reject bad input</text>
+              <text x="60" y="258" class="dg-label">• Even data from your own database</text>
+              <text x="60" y="278" class="dg-label">• Permissions: re-check every page/feature</text>
+              <text x="60" y="298" class="dg-sub">• Sessions: same user from page to page</text>
+
+              <rect class="dg-box-red" x="370" y="166" width="310" height="140" rx="14" />
+              <text x="390" y="194" class="dg-red" font-size="13" font-weight="600">What goes wrong without it</text>
+              <text x="390" y="218" class="dg-label">• Stored XSS runs in users' browsers</text>
+              <text x="390" y="238" class="dg-label">• Exposed API gives paid data for free</text>
+              <text x="390" y="258" class="dg-label">• Oversized input crashes the app</text>
+              <text x="390" y="278" class="dg-label">• Wrong input → unknown state</text>
+              <text x="390" y="298" class="dg-sub">• Unknown state: many security bugs live here</text>
+            </svg>
+            </div>
+            <figcaption>
+              In App → API #1 → API #2, authenticate and authorize at every
+              step — otherwise anyone inside the network can call API #2
+              directly.
+            </figcaption>
+          </figure>
+
+          <ul class="bullet-list">
+            <li>
+              <strong>APIs:</strong> confirm it's the right API and that it's
+              authorized to do what it's doing.
+            </li>
+            <li>
+              <strong>Data:</strong> validate all input from any source,{" "}
+              <strong>even your own database</strong>. Reject anything
+              unexpected (type, format, length).
+            </li>
+            <li>
+              <strong>Permissions:</strong> re-check on <strong>every</strong>{" "}
+              page or feature.
+            </li>
+            <li>
+              <strong>Session management:</strong> keep confirming it's the
+              same user from page to page.
+            </li>
+          </ul>
+
+          <p>
+            <strong>Stored XSS:</strong> an attack saved in the database (due to
+            poor input validation) that later runs in users' browsers. Users
+            can't protect themselves, and it's generally rated critical.
+          </p>
+
+          <p>
+            <strong>Internal APIs:</strong> don't assume trust because something
+            is behind a firewall. In <strong>App → API #1 → API #2</strong>,
+            authenticate and authorize at <strong>every step</strong>.
+            Otherwise anyone inside the network can call API #2 directly.
+          </p>
+
+          <p><strong>What goes wrong without verification:</strong></p>
+          <ul class="bullet-list">
+            <li>Stored XSS runs against users</li>
+            <li>An exposed API gives away paid data for free (theft)</li>
+            <li>
+              Oversized or wrong input crashes the app or pushes it into an{" "}
+              <strong>unknown state</strong>, where many security bugs are
+              found
+            </li>
+          </ul>
+
+          <!-- 11. Usable Security -->
+          <h2 id="usable-security" data-toc>Usable Security</h2>
+          <p>
+            If security is hard to use, users will <strong>work around it</strong>{" "}
+            or go to a competitor. Goal:{" "}
+            <strong>the easiest way should also be the most secure way.</strong>
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 300" role="img" aria-label="Usable security diagram">
+              <rect class="dg-box-red" x="40" y="20" width="300" height="172" rx="18" />
+              <text x="60" y="50" class="dg-red" font-size="14" font-weight="600">Security that's too hard</text>
+              <text x="60" y="68" class="dg-sub">users work around it — or leave</text>
+              <text x="60" y="96" class="dg-label">• Tailgating through secure doors</text>
+              <text x="60" y="118" class="dg-label">• Power off phone to pass a detector</text>
+              <text x="60" y="140" class="dg-label">• Proxy to reach blocked websites</text>
+              <text x="60" y="162" class="dg-label">• Photograph the screen to take data</text>
+              <text x="60" y="184" class="dg-label">• Reuse a password with a changed number</text>
+
+              <rect class="dg-box-green" x="380" y="20" width="300" height="172" rx="18" />
+              <text x="400" y="50" class="dg-green" font-size="14" font-weight="600">Usable security</text>
+              <text x="400" y="68" class="dg-sub">the easiest way = the most secure way</text>
+              <text x="400" y="96" class="dg-label">• Fingerprint / face / pattern unlock</text>
+              <text x="400" y="118" class="dg-label">• Passphrases over complexity rules</text>
+              <text x="400" y="140" class="dg-label">  (easier to remember, harder to crack)</text>
+              <text x="400" y="162" class="dg-label">• Password managers</text>
+              <text x="400" y="184" class="dg-sub">Security that fits the real workflow</text>
+
+              <rect class="dg-box-accent" x="40" y="210" width="640" height="64" rx="14" />
+              <text x="360" y="238" text-anchor="middle" class="dg-title">If security is hard to use, users will work around it.</text>
+              <text x="360" y="258" text-anchor="middle" class="dg-sub">Make the easiest path the most secure path — or users go to a competitor.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Good security is usable security: design controls around real
+              human behavior.
+            </figcaption>
+          </figure>
+
+          <p><strong>Good examples:</strong></p>
+          <ul class="bullet-list">
+            <li>Fingerprint, face, or pattern unlock instead of a long password</li>
+            <li>
+              <strong>Passphrases</strong> instead of complexity rules (easier
+              to remember, harder to crack)
+            </li>
+            <li><strong>Password managers</strong></li>
+          </ul>
+
+          <p><strong>Common workarounds:</strong></p>
+          <ul class="bullet-list">
+            <li>
+              <strong>Tailgating:</strong> following someone through a secure
+              door without swiping
+            </li>
+            <li>Turning a phone off to pass a detector, then back on inside</li>
+            <li>Using a proxy to reach blocked websites</li>
+            <li>Photographing the screen to take data home</li>
+            <li>
+              Reusing a password with a changed number, or patterns like{" "}
+              <em>Season_Year</em> when forced to reset every 90 days
+            </li>
+          </ul>
+
+          <!-- 12. Authentication -->
+          <h2 id="authentication" data-toc>Factors of Authentication</h2>
+          <p>
+            <strong>Authentication</strong> = proving you are who you say you
+            are. There are three factors:
+          </p>
+
+          <figure class="diagram">
+            <div class="diagram-scroll">
+            <svg viewBox="0 0 720 450" role="img" aria-label="Authentication factors and MFA combinations">
+              <rect class="dg-box" x="30" y="20" width="200" height="106" rx="14" />
+              <text x="210" y="38" text-anchor="end" class="dg-accent" font-size="10" font-weight="700">01</text>
+              <text x="48" y="58" class="dg-title">Something you know</text>
+              <text x="48" y="82" class="dg-sub">Password • passphrase</text>
+              <text x="48" y="100" class="dg-sub">pattern • security questions</text>
+              <text x="48" y="116" class="dg-red" font-size="10">avoid security questions → OSINT</text>
+
+              <rect class="dg-box" x="260" y="20" width="200" height="106" rx="14" />
+              <text x="440" y="38" text-anchor="end" class="dg-accent" font-size="10" font-weight="700">02</text>
+              <text x="278" y="58" class="dg-title">Something you have</text>
+              <text x="278" y="82" class="dg-sub">Phone • computer</text>
+              <text x="278" y="100" class="dg-sub">token • work badge</text>
+              <text x="278" y="116" class="dg-small">authenticator app preferred</text>
+
+              <rect class="dg-box" x="490" y="20" width="200" height="106" rx="14" />
+              <text x="670" y="38" text-anchor="end" class="dg-accent" font-size="10" font-weight="700">03</text>
+              <text x="508" y="58" class="dg-title">Something you are</text>
+              <text x="508" y="82" class="dg-sub">Fingerprint • iris</text>
+              <text x="508" y="100" class="dg-sub">gait (way of walking) • DNA</text>
+
+              <text x="360" y="158" text-anchor="middle" class="dg-title">MFA = two or more DIFFERENT factors</text>
+
+              <rect class="dg-box" x="40" y="176" width="640" height="38" rx="10" />
+              <text x="60" y="200" class="dg-label">Password + code from a phone or token</text>
+              <text x="660" y="200" text-anchor="end" class="dg-green" font-size="11.5" font-weight="600">✓ Yes — different factors</text>
+
+              <rect class="dg-box" x="40" y="220" width="640" height="38" rx="10" />
+              <text x="60" y="244" class="dg-label">Password + fingerprint</text>
+              <text x="660" y="244" text-anchor="end" class="dg-green" font-size="11.5" font-weight="600">✓ Yes — different factors</text>
+
+              <rect class="dg-box" x="40" y="264" width="640" height="38" rx="10" />
+              <text x="60" y="288" class="dg-label">Username + password</text>
+              <text x="660" y="288" text-anchor="end" class="dg-red" font-size="11.5" font-weight="600">✗ No — same factor</text>
+
+              <rect class="dg-box" x="40" y="308" width="640" height="38" rx="10" />
+              <text x="60" y="332" class="dg-label">Password + security questions</text>
+              <text x="660" y="332" text-anchor="end" class="dg-red" font-size="11.5" font-weight="600">✗ No — same factor</text>
+
+              <text x="40" y="376" class="dg-label">• A stolen or brute-forced password alone is not enough with MFA.</text>
+              <text x="40" y="398" class="dg-label">• Avoid security questions — answers are easy to find via OSINT.</text>
+              <text x="40" y="420" class="dg-label">• SMS codes are debated (SMS flaws) — better than one factor, but</text>
+              <text x="52" y="438" class="dg-label">an authenticator app is preferred.</text>
+            </svg>
+            </div>
+            <figcaption>
+              Different factors, not two of the same kind, is what makes MFA
+              effective.
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Factor</th>
+                  <th>Examples</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Something you know</strong></td>
+                  <td>Password, passphrase, pattern, security questions</td>
+                </tr>
+                <tr>
+                  <td><strong>Something you have</strong></td>
+                  <td>Phone, computer, token, work badge</td>
+                </tr>
+                <tr>
+                  <td><strong>Something you are</strong></td>
+                  <td>Fingerprint, iris, gait (way of walking), DNA</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <strong>MFA / 2FA / two-step login</strong> = using{" "}
+            <strong>two or more different</strong> factors.
+          </p>
+
+          <div class="table-wrap">
+            <table class="content-table">
+              <thead>
+                <tr>
+                  <th>Combination</th>
+                  <th>MFA?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Password + code from a phone or token</td>
+                  <td class="yes">✅ Yes</td>
+                </tr>
+                <tr>
+                  <td>Password + fingerprint</td>
+                  <td class="yes">✅ Yes</td>
+                </tr>
+                <tr>
+                  <td>Username + password</td>
+                  <td class="no">❌ No (same factor)</td>
+                </tr>
+                <tr>
+                  <td>Password + security questions</td>
+                  <td class="no">❌ No (same factor)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <strong>Why MFA matters:</strong> a stolen or{" "}
+            <strong>brute-forced</strong> password (a script trying every
+            option) is not enough to get in. Single-factor accounts are often
+            the ones broken into.
+          </p>
+          <ul class="bullet-list">
+            <li>
+              <strong>Don't use security questions:</strong> answers are easy
+              to find through <strong>OSINT</strong> (Open Source Intelligence
+              Gathering).
+            </li>
+            <li>
+              <strong>SMS codes</strong> are debated because of flaws in SMS.
+              They are still better than one factor, but an{" "}
+              <strong>authenticator app</strong> is preferred.
+            </li>
+          </ul>
+
+          <!-- Quick recap -->
+          <div
+            class="rounded-2xl border border-1 border-[var(--white-icon-tr)] bg-[#1414149c] p-6 mt-10"
+          >
+            <h3 class="text-xl font-semibold mb-3 text-white">
+              Quick Recap
+            </h3>
+            <ul class="bullet-list">
+              <li>Protect <strong>CIA</strong> — priority depends on the system and the person.</li>
+              <li><strong>Assume breach</strong> and build layers: deter, detect, respond, recover.</li>
+              <li>Insiders — malicious or accidental — are a real threat; never scan without permission.</li>
+              <li><strong>Defense in depth</strong>, <strong>least privilege</strong>, and <strong>supply chain</strong> vetting shrink risk.</li>
+              <li>Obscurity and hidden features are not security; <strong>reduce the attack surface</strong> by deleting.</li>
+              <li><strong>Never trust, always verify</strong> — validate every input, re-check every permission.</li>
+              <li>Security must be <strong>usable</strong>, and MFA needs <strong>different</strong> factors.</li>
+            </ul>
+          </div>
+        </article>
+
+        <div class="mt-12 pt-8 border-t border-[#ffffff10] flex justify-between items-center gap-4">
+          <a
+            href="/appsec/"
+            class="inline-flex items-center gap-2 text-sm text-[var(--white-icon)] hover:text-white transition-colors"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              class="size-4"
+            >
+              <path
+                d="M7.82843 10.9999H20V12.9999H7.82843L13.1924 18.3638L11.7782 19.778L4 11.9999L11.7782 4.22168L13.1924 5.63589L7.82843 10.9999Z"
+              ></path>
+            </svg>
+            Back to AppSec
+          </a>
+          <a
+            href="/appsec/alice-and-bob/chapter-2/"
+            class="inline-flex items-center gap-2 text-sm text-[var(--sec)] hover:text-white transition-colors"
+          >
+            Next: Chapter 2 — Security Requirements
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              class="size-4"
+            >
+              <path
+                d="M12.1717 11.9999L6.80769 6.63589L8.2219 5.22168L15.0001 11.9999L8.2219 18.778L6.80769 17.3638L12.1717 11.9999Z"
+              ></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Desktop TOC -->
+      <aside class="hidden lg:block">
+        <div class="sticky top-28">
+          <nav aria-label="Table of contents" class="toc">
+            <p
+              class="text-xs uppercase tracking-widest text-[var(--white-icon)] mb-4"
+            >
+              On this page
+            </p>
+            <div class="relative">
+              <span
+                class="absolute left-0 top-0 bottom-0 w-px bg-[#ffffff14]"
+              ></span>
+              <span
+                id="toc-progress"
+                class="absolute left-0 top-0 w-[2px] h-full bg-gradient-to-b from-[var(--sec)] to-[#A9FF5B] origin-top transition-transform duration-200 ease-out"
+              ></span>
+              <ul class="space-y-0.5 pl-5">
+                {
+                  toc.map((item) => (
+                    <li>
+                      <a
+                        href={`#${item.id}`}
+                        data-toc-link={item.id}
+                        class="toc-link group block py-1.5 pr-2 text-[13px] leading-snug text-[var(--white-icon)] hover:text-white transition-colors duration-300 relative"
+                      >
+                        <span class="toc-dot absolute top-1/2 left-[-1.3rem] w-1.5 h-1.5 rounded-full bg-[var(--sec)]" />
+                        <span class="toc-label block">{item.label}</span>
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </nav>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<style is:global>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+</style>
+
+<style>
+  .writeup {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--white);
+  }
+
+  .writeup h2 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--white);
+    padding-top: 2rem;
+    scroll-margin-top: 7rem;
+  }
+
+  .writeup h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--white);
+    padding-top: 0.75rem;
+  }
+
+  .writeup strong {
+    color: #fff;
+  }
+
+  .writeup em {
+    color: var(--white-icon);
+  }
+
+  .writeup a:not(.toc-link) {
+    color: var(--sec);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .writeup code {
+    background: #1414149c;
+    border: 1px solid var(--white-icon-tr);
+    border-radius: 0.4rem;
+    padding: 0.1rem 0.4rem;
+    font-size: 0.85em;
+    color: var(--sec);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    word-break: break-word;
+  }
+
+  .callout-quote {
+    border-left: 3px solid var(--sec);
+    padding: 0.25rem 0 0.25rem 1.1rem;
+    font-size: 1.15rem;
+    font-style: italic;
+    color: #fff;
+    background: linear-gradient(90deg, #a476ff14, transparent 70%);
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+
+  .callout-warning {
+    border-left: 3px solid #ff6b6b;
+    padding: 0.85rem 1.1rem;
+    border-radius: 0 0.75rem 0.75rem 0;
+    background: #ff6b6b12;
+    font-size: 0.98rem;
+  }
+
+  .bullet-list {
+    list-style: none;
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .bullet-list > li {
+    position: relative;
+    padding-left: 1.15rem;
+  }
+
+  .bullet-list > li::before {
+    content: "";
+    position: absolute;
+    left: 0.15rem;
+    top: 0.8em;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--sec);
+  }
+
+  .bullet-list.numbered {
+    counter-reset: list;
+  }
+
+  .bullet-list.numbered > li {
+    padding-left: 1.75rem;
+  }
+
+  .bullet-list.numbered > li::before {
+    counter-increment: list;
+    content: counter(list);
+    width: 1.25rem;
+    height: 1.25rem;
+    top: 0.35em;
+    left: 0;
+    background: #241a38;
+    border: 1px solid #a476ff55;
+    color: var(--sec);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 1rem;
+    border: 1px solid var(--white-icon-tr);
+    background: #1414149c;
+  }
+
+  .content-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    line-height: 1.6;
+  }
+
+  .content-table th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sec);
+    background: #1a1a2080;
+    border-bottom: 1px solid var(--white-icon-tr);
+  }
+
+  .content-table td {
+    padding: 0.7rem 1rem;
+    vertical-align: top;
+    border-bottom: 1px solid #ffffff0a;
+    color: var(--white);
+  }
+
+  .content-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .content-table td.yes {
+    color: #a9ff5b;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .content-table td.no {
+    color: #ff8080;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Diagrams */
+  .diagram {
+    margin: 2rem 0;
+    padding: 1rem;
+    border-radius: 1rem;
+    border: 1px solid var(--white-icon-tr);
+    background: #1414149c;
+    overflow: hidden;
+  }
+
+  .diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .diagram figcaption {
+    text-align: center;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--white-icon);
+    margin-top: 0.75rem;
+    padding: 0 0.5rem;
+  }
+
+  .diagram text {
+    font-family: "Montserrat Variable", -apple-system, system-ui, sans-serif;
+  }
+
+  .diagram .dg-box {
+    fill: #1a1a20;
+    stroke: #ffffff1c;
+    stroke-width: 1;
+  }
+
+  .diagram .dg-box-accent {
+    fill: #241a38;
+    stroke: #a476ff66;
+    stroke-width: 1;
+  }
+
+  .diagram .dg-box-green {
+    fill: #16201a;
+    stroke: #a9ff5b55;
+    stroke-width: 1;
+  }
+
+  .diagram .dg-box-red {
+    fill: #211418;
+    stroke: #ff6b6b55;
+    stroke-width: 1;
+  }
+
+  .diagram .dg-line {
+    stroke: #ffffff26;
+    stroke-width: 1.5;
+    fill: none;
+  }
+
+  .diagram .dg-arrow {
+    stroke: #a476ff99;
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .diagram .dg-dash {
+    stroke: #a476ff40;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+    fill: none;
+  }
+
+  .diagram .dg-title {
+    fill: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .diagram .dg-label {
+    fill: #dfdfdf;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .diagram .dg-sub {
+    fill: #f3f3f398;
+    font-size: 11px;
+  }
+
+  .diagram .dg-small {
+    fill: #f3f3f380;
+    font-size: 10px;
+  }
+
+  .diagram .dg-accent {
+    fill: #a476ff;
+  }
+
+  .diagram .dg-green {
+    fill: #a9ff5b;
+  }
+
+  .diagram .dg-red {
+    fill: #ff8080;
+  }
+
+  .diagram .dg-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    fill: #dfdfdf;
+  }
+
+  /* TOC */
+  .toc-dot {
+    transform: translateY(-50%) scale(0);
+    transition:
+      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.3s ease;
+  }
+
+  .toc-link .toc-label {
+    transition:
+      transform 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .toc-link.active {
+    color: #fff;
+  }
+
+  .toc-link.active .toc-dot {
+    transform: translateY(-50%) scale(1);
+    box-shadow: 0 0 10px #a476ff;
+  }
+
+  .toc-link.active .toc-label {
+    transform: translateX(4px);
+    font-weight: 600;
+  }
+
+  #toc-progress {
+    transform: scaleY(0);
+  }
+
+  @media (max-width: 700px) {
+    .diagram-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .diagram-scroll svg {
+      min-width: 640px;
+    }
+
+    .content-table {
+      min-width: 520px;
+    }
+  }
+</style>
+
+<script>
+  const headings = Array.from(
+    document.querySelectorAll<HTMLElement>("article h2[data-toc]")
+  );
+  const links = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>("a[data-toc-link]")
+  );
+  const progress = document.getElementById("toc-progress");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let activeId: string | null = null;
+  let rafId: number | null = null;
+
+  function setActive(id: string) {
+    if (id === activeId) return;
+    activeId = id;
+    links.forEach((link) => {
+      const isActive = link.dataset.tocLink === id;
+      link.classList.toggle("active", isActive);
+      if (isActive) {
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function update() {
+    if (!headings.length) return;
+
+    const offset = 150;
+    let current = headings[0].id;
+
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top - offset <= 0) {
+        current = heading.id;
+      } else {
+        break;
+      }
+    }
+
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    if (docHeight > 0 && scrollTop >= docHeight - 4) {
+      current = headings[headings.length - 1].id;
+    }
+
+    setActive(current);
+
+    if (progress && docHeight > 0) {
+      const ratio = Math.min(1, Math.max(0, scrollTop / docHeight));
+      progress.style.transform = `scaleY(${ratio})`;
+    }
+
+    rafId = null;
+  }
+
+  function onScroll() {
+    if (rafId === null) {
+      rafId = requestAnimationFrame(update);
+    }
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+
+  // Smoothly animate TOC clicks (unless the user prefers reduced motion)
+  links.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const id = link.dataset.tocLink;
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      const top =
+        target.getBoundingClientRect().top + window.scrollY - 120;
+      window.scrollTo({
+        top,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+      history.replaceState(null, "", `#${id}`);
+      const mobileDetails = link.closest("details");
+      if (mobileDetails) mobileDetails.removeAttribute("open");
+    });
+  });
+
+  function centerDiagrams() {
+    document.querySelectorAll<HTMLElement>(".diagram-scroll").forEach((el) => {
+      if (el.scrollWidth > el.clientWidth) {
+        el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+      }
+    });
+  }
+
+  window.addEventListener("resize", centerDiagrams, { passive: true });
+  centerDiagrams();
+  update();
+</script>
