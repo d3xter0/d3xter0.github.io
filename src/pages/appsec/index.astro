@@ -18,7 +18,7 @@ import Footer from "@/components/footer.astro";
           resources. I'm starting with{" "}
           <span class="text-white">Alice and Bob Learn Application Security</span>{" "}
           and will follow up with the{" "}
-          <span class="text-white">OWASP Web Security Testing Guide (WSTG)</span>.
+          <span class="text-white">OWASP Application Security Verification Standard (ASVS)</span>.
         </p>
       </header>
 
@@ -28,20 +28,14 @@ import Footer from "@/components/footer.astro";
           class="group rounded-2xl p-6 border border-1 border-[var(--white-icon-tr)] bg-[#1414149c] hover:border-[var(--sec)]/40 transition duration-300 ease-in-out"
         >
           <div class="flex items-start gap-5">
-            <div
-              class="hidden sm:flex w-24 h-32 rounded-xl flex-col justify-between p-3 flex-shrink-0 border border-1 border-[var(--white-icon-tr)]"
-              style="background: linear-gradient(150deg, #241a38 0%, #141414 55%, #1b1426 100%);"
-            >
-              <span class="text-[10px] tracking-widest uppercase text-[var(--sec)]">
-                Alice &amp; Bob
-              </span>
-              <span class="text-sm font-semibold leading-tight text-white">
-                Learn<br />Application<br />Security
-              </span>
-              <span class="text-[10px] text-[var(--white-icon)]">
-                Tanya Janca
-              </span>
-            </div>
+            <img
+              src="/images/appsec/alice-and-bob.jpg"
+              alt="Alice and Bob Learn Application Security book cover"
+              width="399"
+              height="500"
+              loading="lazy"
+              class="block w-16 sm:w-24 h-auto rounded-xl border border-1 border-[var(--white-icon-tr)] flex-shrink-0 shadow-xl"
+            />
             <div class="min-w-0 flex-grow">
               <div class="flex flex-wrap items-center gap-2 mb-2">
                 <span
@@ -127,46 +121,42 @@ import Footer from "@/components/footer.astro";
           </div>
         </article>
 
-        <!-- OWASP WSTG -->
+        <!-- OWASP ASVS -->
         <article
           class="rounded-2xl p-6 border border-1 border-[var(--white-icon-tr)] bg-[#1414149c] opacity-80"
         >
           <div class="flex items-start gap-5">
-            <div
-              class="hidden sm:flex w-24 h-32 rounded-xl flex-col justify-between p-3 flex-shrink-0 border border-1 border-[var(--white-icon-tr)]"
-              style="background: linear-gradient(150deg, #16201a 0%, #141414 55%, #141a16 100%);"
-            >
-              <span class="text-[10px] tracking-widest uppercase text-[#A9FF5B]">
-                OWASP
-              </span>
-              <span class="text-sm font-semibold leading-tight text-white">
-                Web<br />Security<br />Testing<br />Guide
-              </span>
-              <span class="text-[10px] text-[var(--white-icon)]">WSTG</span>
-            </div>
+            <img
+              src="/images/appsec/owasp-asvs.jpg"
+              alt="OWASP Application Security Verification Standard (ASVS) cover"
+              width="800"
+              height="1000"
+              loading="lazy"
+              class="block w-16 sm:w-24 h-auto rounded-xl border border-1 border-[var(--white-icon-tr)] flex-shrink-0 shadow-xl"
+            />
             <div class="min-w-0 flex-grow">
               <div class="flex flex-wrap items-center gap-2 mb-2">
                 <span
                   class="text-xs px-2 py-1 rounded-full border border-1 border-[var(--white-icon-tr)] text-[var(--white-icon)]"
                 >
-                  Guide Notes
+                  Standard Notes
                 </span>
                 <span class="text-xs text-[var(--white-icon)]">Coming soon</span>
               </div>
               <h2 class="text-2xl font-semibold mb-2">
-                OWASP Web Security Testing Guide
+                OWASP Application Security Verification Standard
               </h2>
               <p class="text-sm text-[var(--white-icon)] leading-relaxed mb-4">
-                Notes and checklists from the WSTG — information gathering,
-                configuration and deployment management, identity management,
-                authentication, authorization, session management, input
-                validation, error handling, cryptography, business logic and
-                client-side testing.
+                Notes and checklists from the ASVS — the industry standard for
+                verifying application security across authentication, session
+                management, access control, input validation, cryptography,
+                business logic, configuration, data protection, communications,
+                APIs and more. Verification levels 1, 2 and 3.
               </p>
               <div
                 class="rounded-xl px-3 py-2.5 border border-1 border-[var(--white-icon-tr)] bg-[#10101080] text-sm text-[var(--white-icon)]"
               >
-                I'll start adding WSTG notes after finishing the Alice and Bob
+                I'll start adding ASVS notes after finishing the Alice and Bob
                 chapters.
               </div>
             </div>
